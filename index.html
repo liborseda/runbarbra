@@ -44,7 +44,8 @@ button:disabled{opacity:.5;cursor:default}
 .seg span{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;font-weight:700;font-size:18px;cursor:pointer;background:var(--deep);color:var(--ink);box-shadow:var(--px)}
 .seg input:checked+span{background:var(--gold);color:var(--black)}
 .seg input:focus-visible+span{outline:4px solid var(--gold);outline-offset:6px}
-.spd{flex:1 1 150px;max-width:240px;display:grid;gap:2px;font-weight:600;text-shadow:2px 2px 0 var(--black)}
+.tune{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 24px}
+.spd{flex:1 1 100px;max-width:280px;display:grid;gap:2px;font-weight:600;text-shadow:2px 2px 0 var(--black)}
 .spd input{width:100%;height:44px;accent-color:var(--pink)}
 #vnote{flex-basis:100%;color:var(--ink);text-shadow:2px 2px 0 var(--black);font-size:15px}
 #vnote:empty{display:none}
@@ -55,7 +56,7 @@ button:disabled{opacity:.5;cursor:default}
 .chips button{font:600 15px "Pixelify Sans",sans-serif;min-height:44px;padding:8px 12px;background:var(--ink)}
 #mark{min-width:200px}
 #msg{min-height:1.5em;color:var(--gold);margin-top:12px}
-@media (max-width:700px){.stage{row-gap:150px}.say{margin-top:0}}
+@media (max-width:700px){.stage{row-gap:170px}.say{margin-top:0}.spd{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.say span,.say.pop{animation:none}}
 </style>
 </head>
@@ -72,13 +73,18 @@ button:disabled{opacity:.5;cursor:default}
    <input type="text" id="names" maxlength="200" autocomplete="off" placeholder="Mike, Anna, Tom">
   </label>
   <div class="seg" id="voices" role="radiogroup" aria-label="Voice"></div>
-  <label class="spd" for="offs"><span>Offset <b id="offsV">0.00 s</b></span>
-   <input type="range" id="offs" min="-1" max="1" step="0.05" value="0">
-  </label>
-  <label class="spd" for="rate"><span>Speed <b id="rateV">1.00×</b></span>
-   <input type="range" id="rate" min="0.5" max="2" step="0.05" value="1">
-  </label>
   <button type="submit" class="go" id="play">PLAY</button>
+  <div class="tune">
+   <label class="spd" for="offs"><span>Offset <b id="offsV">0.00 s</b></span>
+    <input type="range" id="offs" min="-1" max="1" step="0.05" value="0">
+   </label>
+   <label class="spd" for="mute"><span>Mute <b id="muteV">1.40 s</b></span>
+    <input type="range" id="mute" min="0.5" max="3" step="0.05" value="1.4">
+   </label>
+   <label class="spd" for="rate"><span>Speed <b id="rateV">1.00×</b></span>
+    <input type="range" id="rate" min="0.5" max="2" step="0.05" value="1">
+   </label>
+  </div>
   <p id="vnote"></p>
  </form>
 </section>
@@ -105,9 +111,13 @@ const $=i=>document.getElementById(i);
 const RB=['#ff3b3b','#ff9a1f','#ffe11f','#4fdc3a','#2fa7ff','#8a4dff'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const msg=t=>{$('msg').textContent=t};
-const SHIFT=-0.16,DUCK_LEN=1.4,DUCK_VOL=5,BPM=128,LEAD=0.1;
+const SHIFT=-0.16,DUCK_VOL=5,BPM=128,LEAD=0.1;
 // Where "Barbra Streisand" is sung, in seconds, per YouTube clip
-const BAKED={'9VQdVA2hjsA':[15.8,30.8,52.8,112.8,127.8,142.8,157.8]};
+// The song is 128 BPM: one bar = 4 beats = 1.875 s, 8 bars = 15 s.
+// Shouts sit on bar lines counted from the first one (tuned by ear: 15.75 s).
+const GRID={'9VQdVA2hjsA':{first:15.75,bpm:128,bars:[0,8,20,52,60,68,76]}};
+const BAKED={};
+for(const [id,g] of Object.entries(GRID))BAKED[id]=g.bars.map(b=>+(g.first+b*4*60/g.bpm).toFixed(3));
 // Add #edit to the address to show the marking tools
 const EDIT=location.hash==='#edit';
 if(EDIT)$('admin').hidden=false;
@@ -119,10 +129,11 @@ let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 if(saved.names)$('names').value=saved.names;
 if(saved.rate)$('rate').value=saved.rate;
-if(saved.offs)$('offs').value=saved.offs;
+if(saved.offs2)$('offs').value=saved.offs2;
+if(saved.mute)$('mute').value=saved.mute;
 if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
 const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,rate:$('rate').value,offs:$('offs').value,voice:voiceNow()||saved.voice}))}catch(e){}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,rate:$('rate').value,offs2:$('offs').value,mute:$('mute').value,voice:voiceNow()||saved.voice}))}catch(e){}};
 if(!EDIT&&/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
 
 /* ---------- names ---------- */
@@ -237,6 +248,10 @@ $('offs').addEventListener('input',()=>{
 });
 $('offs').addEventListener('change',store);
 showOffs();
+const showMute=()=>{$('muteV').textContent=(+$('mute').value).toFixed(2)+' s'};
+$('mute').addEventListener('input',showMute);
+$('mute').addEventListener('change',store);
+showMute();
 
 /* ---------- transport ---------- */
 function fire(d){const l=names(),n=l[S.ni++%l.length];speak(n);setTimeout(()=>show(n,true),d)}
@@ -247,7 +262,7 @@ function tick(){
  Y.prev=t;
  while(Y.i<Y.times.length&&t>=Y.times[Y.i]-LEAD){
   const T=Y.times[Y.i++],d=Math.max(0,(T-t)*1000);
-  fire(d);setTimeout(()=>{if(S.playing)Y.p.setVolume(DUCK_VOL)},Math.max(0,d-50));Y.undo=Math.max(Y.undo,T+DUCK_LEN);
+  fire(d);setTimeout(()=>{if(S.playing)Y.p.setVolume(DUCK_VOL)},Math.max(0,d-50));Y.undo=Math.max(Y.undo,T+(+$('mute').value));
  }
  if(Y.undo&&t>=Y.undo){Y.p.setVolume(100);Y.undo=0}
 }
@@ -306,9 +321,10 @@ const cv=$('cv'),g=cv.getContext('2d');
 const H=96;let W=160;
 let duckY=.48;
 const layout=()=>{const c=cv.getBoundingClientRect(),tv=document.querySelector('.tv').getBoundingClientRect(),say=$('say').getBoundingClientRect();
- duckY=tv.left<c.left+c.width*.3?Math.max(.05,((say.bottom+tv.top)/2-c.top)/c.height-.08):.48};
+ duckY=tv.left<c.left+c.width*.3?(say.bottom+6-c.top)/c.height:.48};
 const ro=new ResizeObserver(()=>{W=Math.max(80,Math.round(H*cv.clientWidth/Math.max(1,cv.clientHeight)));cv.width=W;cv.height=H;layout()});
 ro.observe(cv);
+document.fonts?.ready.then(layout);addEventListener('load',layout);
 const DUCK=[
 "......YYYYY.....",
 ".....YYYYYYY....",
