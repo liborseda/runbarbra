@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RunBarbra</title>
-<meta name="description" content="Type your friends’ names, hit play, and a retro robot voice shouts them over the song. A revival of GoBarbra (2010).">
+<meta name="description" content="Type your friends’ names, hit PLAY, and a retro robot shouts them over Barbra Streisand. A tribute to GoBarbra (2010).">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RunBarbra">
+<meta property="og:title" content="RunBarbra">
+<meta property="og:description" content="Type your friends’ names, hit PLAY, and a retro robot shouts them over Barbra Streisand. A tribute to GoBarbra (2010).">
+<meta property="og:url" content="https://liborseda.github.io/runbarbra/">
+<meta property="og:image" content="https://liborseda.github.io/runbarbra/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RunBarbra: a pixel duck in sunglasses flying on a rainbow, with a name in rainbow letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#24196b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -50,8 +63,10 @@ button:disabled{opacity:.5;cursor:default}
 .admin summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .admin .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .admin label{display:grid;gap:6px}
-.chips button{font:600 15px "Pixelify Sans",sans-serif;min-height:44px;padding:8px 12px;background:var(--ink)}
-#mark{min-width:200px}
+input[type=number]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);background:var(--ink);border:0;padding:10px 12px;min-height:48px;width:100%;box-shadow:var(--px)}
+.foot{max-width:1240px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 28px}
+.foot .admin{padding:0}
+.tribute{color:var(--dim);font-size:15px;margin-top:10px}
 #msg{min-height:1.5em;color:var(--gold);margin-top:12px}
 @media (max-width:700px){.stage{row-gap:170px}.say{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.say span,.say.pop{animation:none}}
@@ -74,22 +89,25 @@ button:disabled{opacity:.5;cursor:default}
   <p id="vnote"></p>
  </form>
 </section>
-<details class="admin" id="admin" hidden>
- <summary>Shout times</summary>
- <p>Play the clip and hit NOW (or the space bar) every time you hear “Barbra Streisand”. Saved in this browser.</p>
- <div class="row">
-  <button type="button" id="cal" disabled>MARK</button>
-  <button type="button" class="go" id="mark" hidden>NOW!</button>
-  <button type="button" id="copyMarks">COPY</button>
-  <button type="button" id="clearMarks">CLEAR</button>
- </div>
- <p id="markInfo" style="margin-top:12px"></p>
- <div class="row chips" id="chips"></div>
- <div class="row"><label for="yt" style="flex:1 1 320px">Clip link
-  <input type="text" id="yt" autocomplete="off" value="https://www.youtube.com/watch?v=9VQdVA2hjsA"></label>
-  <button type="button" id="ytLoad" style="align-self:end">LOAD</button></div>
- <p id="msg"></p>
-</details>
+<footer class="foot">
+ <details class="admin" id="admin">
+  <summary>Change the video</summary>
+  <p>If the clip stops working, paste another YouTube link of the song and set when the first “Barbra Streisand” is sung. The other shouts follow the beat (128 BPM). Saved in this browser and in the page address, so you can share the link.</p>
+  <div class="row">
+   <label for="yt" style="flex:1 1 320px">YouTube link
+    <input type="text" id="yt" autocomplete="off" value="https://www.youtube.com/watch?v=9VQdVA2hjsA"></label>
+   <label for="first" style="flex:0 1 200px">First shout (seconds)
+    <input type="number" id="first" min="0" max="600" step="0.05" value="15.75" inputmode="decimal"></label>
+  </div>
+  <div class="row">
+   <button type="button" id="ytLoad">LOAD</button>
+   <button type="button" id="tryFirst">TEST FIRST SHOUT</button>
+   <button type="button" id="reset">RESET</button>
+  </div>
+  <p id="msg"></p>
+ </details>
+ <p class="tribute">A tribute to GoBarbra (2010).</p>
+</footer>
 
 <script>
 {
@@ -97,27 +115,25 @@ const $=i=>document.getElementById(i);
 const RB=['#ff3b3b','#ff9a1f','#ffe11f','#4fdc3a','#2fa7ff','#8a4dff'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const msg=t=>{$('msg').textContent=t};
-const SHIFT=-0.16,DUCK_VOL=5,MUTE=0.9,BPM=128,LEAD=0.1,AHEAD=0.3;
-// Where "Barbra Streisand" is sung, in seconds, per YouTube clip
+const DUCK_VOL=5,MUTE=0.9,BPM=128,LEAD=0.1,AHEAD=0.3;
 // The song is 128 BPM: one bar = 4 beats = 1.875 s, 8 bars = 15 s.
-// Shouts sit on bar lines counted from the first one (tuned by ear: 15.75 s).
-const GRID={'9VQdVA2hjsA':{first:15.75,bpm:128,bars:[0,8,20,52,60,68,76]}};
-const BAKED={};
-for(const [id,g] of Object.entries(GRID))BAKED[id]=g.bars.map(b=>+(g.first+b*4*60/g.bpm).toFixed(3));
-// Add #edit to the address to show the marking tools
-const EDIT=location.hash==='#edit';
-if(EDIT)$('admin').hidden=false;
-const S={playing:false,mode:'',ni:0,marks:[],key:'',newMarks:[],timer:0,anchor:0,bpm:BPM};
+// "Barbra Streisand" is sung on these bars, counted from the first shout.
+const BARS=[0,8,20,52,60,68,76];
+const DEFAULT={id:'9VQdVA2hjsA',first:15.75}; // first shout tuned by ear
+const S={playing:false,mode:'',ni:0,timer:0,anchor:0,bpm:BPM,first:DEFAULT.first};
 
 /* ---------- prefs ---------- */
 const KEY='jmeno-na-beat';
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 if(saved.names)$('names').value=saved.names;
-if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
+const Q=new URLSearchParams(location.search);
+if(Q.get('v'))$('yt').value='https://www.youtube.com/watch?v='+Q.get('v');
+else if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
+if(Q.get('first'))$('first').value=Q.get('first');else if(saved.first)$('first').value=saved.first;
 const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,voice:voiceNow()||saved.voice}))}catch(e){}};
-if(!EDIT&&/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,first:$('first').value,voice:voiceNow()||saved.voice}))}catch(e){}};
+if(/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
 
 /* ---------- names ---------- */
 const names=()=>{const l=$('names').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);return l.length?l:['Mike','Anna','Tom']};
@@ -201,28 +217,8 @@ function speakSS(text,uri){
 function hush(){for(const s of live.splice(0))try{s.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()}
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 
-/* ---------- marks ---------- */
-const vk=n=>n+(n===1?' shout':' shouts');
-const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-function loadMarks(){
- let own=[];try{own=S.key?JSON.parse(localStorage.getItem(S.key)||'[]'):[]}catch(e){}
- const baked=BAKED[Y.id];
- S.baked=!!baked&&!(EDIT&&own.length);
- S.marks=S.baked?baked.slice():own;
- renderMarks();
-}
-function saveMarks(){S.baked=false;if(S.key)try{localStorage.setItem(S.key,JSON.stringify(S.marks))}catch(e){}renderMarks()}
-function renderMarks(){
- const n=S.marks.length,box=$('chips');
- $('markInfo').textContent=S.baked?'Built-in shout times ('+n+'). Marking new ones here overrides them in this browser.':!S.key?'Waiting for the clip to load.':n?'Marked: '+vk(n)+'. Click a mark to delete it.':'Nothing marked yet.';
- box.innerHTML='';
- S.marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=fmt(m)+' ×';b.setAttribute('aria-label','Delete mark '+fmt(m));b.addEventListener('click',()=>{S.marks.splice(i,1);saveMarks()});box.append(b)});
-}
-function shoutTimes(dur){
- let ts=S.marks.map(m=>m+(S.baked?0:SHIFT));
- if(!ts.length)for(let t=0;t<dur;t+=8*60/BPM)ts.push(t);
- return ts.filter(m=>m>=0).sort((a,b)=>a-b);
-}
+/* ---------- shout times ---------- */
+const shoutTimes=()=>BARS.map(b=>S.first+b*4*60/BPM);
 
 /* ---------- YouTube ---------- */
 const Y={rate:1,p:null,ready:false,failed:false,id:'',state:-1,last:0,at:0,times:[],i:0,undo:0,prev:0};
@@ -233,7 +229,7 @@ function ytTime(){
  if(t!==Y.last){Y.last=t;Y.at=now}
  return Y.state===1?Y.last+(now-Y.at)/1000*Y.rate:Y.last;
 }
-function ready(){S.key=Y.id?KEY+':marks:yt:'+Y.id:'';$('cal').disabled=!S.key;$('tvNote').textContent='';loadMarks()}
+function ready(){$('tvNote').textContent=''}
 function ytLoad(){
  const id=ytId($('yt').value);
  if(!id){msg('That doesn’t look like a YouTube link.');return}
@@ -245,7 +241,7 @@ function ytLoad(){
   onReady:()=>{Y.ready=true;ready()},
   onStateChange:e=>{Y.state=e.data;if(e.data===0&&S.playing)stop()},
   onPlaybackRateChange:e=>{Y.rate=e.data},
-  onError:e=>{stop();$('tvNote').textContent=e.data===101||e.data===150?'This clip can’t be embedded. Paste another link under Shout times below.':'The clip didn’t load. Check the link under Shout times below.'}
+  onError:e=>{stop();$('tvNote').textContent=e.data===101||e.data===150?'This clip can’t be embedded. Paste another link under Change the video below.':'The clip didn’t load. Check the link under Change the video below.'}
  }});
 }
 window.onYouTubeIframeAPIReady=ytLoad;
@@ -257,7 +253,7 @@ window.onYouTubeIframeAPIReady=ytLoad;
 
 /* ---------- transport ---------- */
 function tick(){
- if(S.mode!=='play')return;
+ if(!S.playing)return;
  const t=ytTime();
  if(Math.abs(t-Y.prev)>1.5){const i=Y.times.findIndex(x=>x>t);Y.i=i<0?Y.times.length:i;if(Y.undo){Y.p.setVolume(100);Y.undo=0}}
  Y.prev=t;
@@ -270,55 +266,55 @@ function tick(){
  }
  if(Y.undo&&t>=Y.undo){Y.p.setVolume(100);Y.undo=0}
 }
-function start(mode){
+function start(from=0){
  stop();
- S.mode=mode;S.ni=0;
- Y.times=mode==='play'?shoutTimes(Y.p.getDuration()||240):[];Y.i=0;Y.undo=0;Y.prev=0;Y.last=0;Y.at=performance.now();
- S.anchor=Y.times[0]||0;
- Y.p.unMute();Y.p.setVolume(100);Y.p.setPlaybackRate(1);Y.p.seekTo(0,true);Y.p.playVideo();
+ S.ni=0;S.anchor=S.first;
+ Y.times=shoutTimes();Y.undo=0;Y.prev=from;Y.last=from;Y.at=performance.now();
+ const i=Y.times.findIndex(x=>x>from);Y.i=i<0?Y.times.length:i;
+ Y.p.unMute();Y.p.setVolume(100);Y.p.setPlaybackRate(1);Y.p.seekTo(from,true);Y.p.playVideo();
  S.playing=true;S.timer=setInterval(tick,25);
  $('play').textContent='STOP';$('play').classList.add('on');
- if(mode==='cal'){S.newMarks=[];$('mark').textContent='NOW!';$('mark').hidden=false;$('mark').focus();$('cal').textContent='DONE';msg('Hit NOW or the space bar. Press DONE at the end.')}
- else if(!S.marks.length)msg('');
 }
 function stop(){
  clearInterval(S.timer);
- const wasCal=S.playing&&S.mode==='cal';
  if(S.playing&&Y.ready){try{Y.p.pauseVideo();Y.p.setVolume(100)}catch(e){}}
  S.playing=false;Y.undo=0;
  hush();
  $('play').textContent='PLAY';$('play').classList.remove('on');
- $('mark').hidden=true;$('cal').textContent='MARK';
- if(wasCal){
-  if(S.newMarks.length){S.marks=S.newMarks.sort((a,b)=>a-b);saveMarks();msg('Saved: '+vk(S.marks.length)+'.')}
-  else msg('Nothing marked, kept the old marks.');
-  show(names()[0]);
- }
 }
-function doMark(){if(!S.playing||S.mode!=='cal')return;S.newMarks.push(ytTime());$('mark').textContent='NOW! ('+S.newMarks.length+')'}
 
 $('form').addEventListener('submit',e=>{
  e.preventDefault();store();audio().resume();prerender();
  if(S.playing)return stop();
  if(!Y.ready){$('tvNote').textContent=Y.failed?'YouTube didn’t load. Reload the page.':'The clip is still loading, hang on.';return}
- start('play');
+ start();
 });
-$('cal').addEventListener('click',()=>{if(S.playing&&S.mode==='cal')stop();else if(Y.ready)start('cal')});
-$('mark').addEventListener('click',doMark);
-addEventListener('keydown',e=>{if(e.code==='Space'&&S.playing&&S.mode==='cal'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();doMark()}});
-$('ytLoad').addEventListener('click',()=>{store();if(Y.ready||!Y.p)ytLoad()});
+// Change the video: link + first shout, kept in this browser and in the address
+function readFirst(){const v=parseFloat(String($('first').value).replace(',','.'));return isFinite(v)&&v>=0?v:null}
+function applyVideo(){
+ const id=ytId($('yt').value),first=readFirst();
+ if(!id){msg('That doesn’t look like a YouTube link.');return false}
+ if(first===null){msg('Set the first shout in seconds, for example 15.75.');return false}
+ S.first=first;store();
+ const q=id===DEFAULT.id&&first===DEFAULT.first?'':'?v='+id+'&first='+first;
+ history.replaceState(null,'',location.pathname+q+location.hash);
+ if(id!==Y.id)ytLoad();
+ msg(q?'Saved. Share this page’s address to give friends the same video.':'Back to the original video.');
+ return true;
+}
+$('ytLoad').addEventListener('click',()=>{stop();applyVideo()});
 $('yt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ytLoad').click()}});
-$('copyMarks').addEventListener('click',async()=>{
- const txt=JSON.stringify({clip:Y.id,shouts:S.marks.map(m=>+m.toFixed(2))});
- try{await navigator.clipboard.writeText(txt);msg('Copied.')}catch(e){msg(txt)}
+$('first').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ytLoad').click()}});
+$('tryFirst').addEventListener('click',()=>{
+ audio().resume();prerender();
+ if(!applyVideo())return;
+ if(!Y.ready||ytId($('yt').value)!==Y.id){msg('The clip is still loading, try again in a moment.');return}
+ start(Math.max(0,S.first-3));
 });
-let armed=0;
-$('clearMarks').addEventListener('click',()=>{
- if(!S.marks.length)return;
- if(!armed){armed=1;$('clearMarks').textContent='SURE?';setTimeout(()=>{armed=0;$('clearMarks').textContent='CLEAR'},4000);return}
- armed=0;$('clearMarks').textContent='CLEAR';S.marks=[];saveMarks();
+$('reset').addEventListener('click',()=>{
+ stop();$('yt').value='https://www.youtube.com/watch?v='+DEFAULT.id;$('first').value=DEFAULT.first;applyVideo();
 });
-renderMarks();
+{const f=readFirst();if(f!==null)S.first=f}
 
 /* ---------- pixel scene ---------- */
 const cv=$('cv'),g=cv.getContext('2d');
