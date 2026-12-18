@@ -44,9 +44,6 @@ button:disabled{opacity:.5;cursor:default}
 .seg span{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;font-weight:700;font-size:18px;cursor:pointer;background:var(--deep);color:var(--ink);box-shadow:var(--px)}
 .seg input:checked+span{background:var(--gold);color:var(--black)}
 .seg input:focus-visible+span{outline:4px solid var(--gold);outline-offset:6px}
-.tune{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 24px}
-.spd{flex:1 1 100px;max-width:280px;display:grid;gap:2px;font-weight:600;text-shadow:2px 2px 0 var(--black)}
-.spd input{width:100%;height:44px;accent-color:var(--pink)}
 #vnote{flex-basis:100%;color:var(--ink);text-shadow:2px 2px 0 var(--black);font-size:15px}
 #vnote:empty{display:none}
 .admin{max-width:1240px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 28px;color:var(--dim);font-size:15px}
@@ -56,7 +53,7 @@ button:disabled{opacity:.5;cursor:default}
 .chips button{font:600 15px "Pixelify Sans",sans-serif;min-height:44px;padding:8px 12px;background:var(--ink)}
 #mark{min-width:200px}
 #msg{min-height:1.5em;color:var(--gold);margin-top:12px}
-@media (max-width:700px){.stage{row-gap:170px}.say{margin-top:0}.spd{font-size:15px}}
+@media (max-width:700px){.stage{row-gap:170px}.say{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.say span,.say.pop{animation:none}}
 </style>
 </head>
@@ -74,17 +71,6 @@ button:disabled{opacity:.5;cursor:default}
   </label>
   <div class="seg" id="voices" role="radiogroup" aria-label="Voice"></div>
   <button type="submit" class="go" id="play">PLAY</button>
-  <div class="tune">
-   <label class="spd" for="offs"><span>Offset <b id="offsV">0.00 s</b></span>
-    <input type="range" id="offs" min="-1" max="1" step="0.05" value="0">
-   </label>
-   <label class="spd" for="mute"><span>Mute <b id="muteV">0.90 s</b></span>
-    <input type="range" id="mute" min="0.5" max="3" step="0.05" value="0.9">
-   </label>
-   <label class="spd" for="rate"><span>Speed <b id="rateV">1.00×</b></span>
-    <input type="range" id="rate" min="0.5" max="2" step="0.05" value="1">
-   </label>
-  </div>
   <p id="vnote"></p>
  </form>
 </section>
@@ -111,7 +97,7 @@ const $=i=>document.getElementById(i);
 const RB=['#ff3b3b','#ff9a1f','#ffe11f','#4fdc3a','#2fa7ff','#8a4dff'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const msg=t=>{$('msg').textContent=t};
-const SHIFT=-0.16,DUCK_VOL=5,BPM=128,LEAD=0.1,AHEAD=0.3;
+const SHIFT=-0.16,DUCK_VOL=5,MUTE=0.9,BPM=128,LEAD=0.1,AHEAD=0.3;
 // Where "Barbra Streisand" is sung, in seconds, per YouTube clip
 // The song is 128 BPM: one bar = 4 beats = 1.875 s, 8 bars = 15 s.
 // Shouts sit on bar lines counted from the first one (tuned by ear: 15.75 s).
@@ -128,12 +114,9 @@ const KEY='jmeno-na-beat';
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 if(saved.names)$('names').value=saved.names;
-if(saved.rate)$('rate').value=saved.rate;
-if(saved.offs2)$('offs').value=saved.offs2;
-if(saved.mute)$('mute').value=saved.mute;
 if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
 const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,rate:$('rate').value,offs2:$('offs').value,mute:$('mute').value,voice:voiceNow()||saved.voice}))}catch(e){}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,voice:voiceNow()||saved.voice}))}catch(e){}};
 if(!EDIT&&/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
 
 /* ---------- names ---------- */
@@ -236,8 +219,7 @@ function renderMarks(){
  S.marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=fmt(m)+' ×';b.setAttribute('aria-label','Delete mark '+fmt(m));b.addEventListener('click',()=>{S.marks.splice(i,1);saveMarks()});box.append(b)});
 }
 function shoutTimes(dur){
- const off=+$('offs').value;
- let ts=S.marks.map(m=>m+(S.baked?0:SHIFT)+off);
+ let ts=S.marks.map(m=>m+(S.baked?0:SHIFT));
  if(!ts.length)for(let t=0;t<dur;t+=8*60/BPM)ts.push(t);
  return ts.filter(m=>m>=0).sort((a,b)=>a-b);
 }
@@ -262,7 +244,7 @@ function ytLoad(){
  Y.p=new YT.Player('ytp',{videoId:id,playerVars:{playsinline:1,rel:0},events:{
   onReady:()=>{Y.ready=true;ready()},
   onStateChange:e=>{Y.state=e.data;if(e.data===0&&S.playing)stop()},
-  onPlaybackRateChange:e=>{Y.rate=e.data;showRate()},
+  onPlaybackRateChange:e=>{Y.rate=e.data},
   onError:e=>{stop();$('tvNote').textContent=e.data===101||e.data===150?'This clip can’t be embedded. Paste another link under Shout times below.':'The clip didn’t load. Check the link under Shout times below.'}
  }});
 }
@@ -272,30 +254,6 @@ window.onYouTubeIframeAPIReady=ytLoad;
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.head.append(s);
  setTimeout(()=>{if(!window.YT||!YT.Player)fail()},8000);
 }
-
-/* ---------- playback speed ---------- */
-function showRate(){
- const want=+$('rate').value;
- $('rateV').textContent=want.toFixed(2)+'×';
- if(Y.ready&&Math.abs(Y.rate-want)>.001)$('rateV').textContent+=' (YouTube: '+Y.rate.toFixed(2)+'×)';
-}
-function applyRate(){if(Y.ready){Y.p.setPlaybackRate(+$('rate').value);setTimeout(()=>{Y.rate=Y.p.getPlaybackRate()||1;showRate()},300)}}
-$('rate').addEventListener('input',()=>{showRate();applyRate()});
-$('rate').addEventListener('change',store);
-showRate();
-
-/* ---------- shout offset ---------- */
-function showOffs(){const v=+$('offs').value;$('offsV').textContent=(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+' s'}
-$('offs').addEventListener('input',()=>{
- showOffs();
- if(S.playing&&S.mode==='play'){const t=ytTime();Y.times=shoutTimes(Y.p.getDuration()||240);const i=Y.times.findIndex(x=>x>t+AHEAD);Y.i=i<0?Y.times.length:i}
-});
-$('offs').addEventListener('change',store);
-showOffs();
-const showMute=()=>{$('muteV').textContent=(+$('mute').value).toFixed(2)+' s'};
-$('mute').addEventListener('input',showMute);
-$('mute').addEventListener('change',store);
-showMute();
 
 /* ---------- transport ---------- */
 function tick(){
@@ -308,7 +266,7 @@ function tick(){
   say(n,inSec);
   setTimeout(()=>show(n,true),inSec*1000);
   setTimeout(()=>{if(S.playing)Y.p.setVolume(DUCK_VOL)},Math.max(0,inSec*1000-50));
-  Y.undo=Math.max(Y.undo,T+(+$('mute').value));
+  Y.undo=Math.max(Y.undo,T+MUTE);
  }
  if(Y.undo&&t>=Y.undo){Y.p.setVolume(100);Y.undo=0}
 }
@@ -317,7 +275,7 @@ function start(mode){
  S.mode=mode;S.ni=0;
  Y.times=mode==='play'?shoutTimes(Y.p.getDuration()||240):[];Y.i=0;Y.undo=0;Y.prev=0;Y.last=0;Y.at=performance.now();
  S.anchor=Y.times[0]||0;
- Y.p.unMute();Y.p.setVolume(100);applyRate();Y.p.seekTo(0,true);Y.p.playVideo();
+ Y.p.unMute();Y.p.setVolume(100);Y.p.setPlaybackRate(1);Y.p.seekTo(0,true);Y.p.playVideo();
  S.playing=true;S.timer=setInterval(tick,25);
  $('play').textContent='STOP';$('play').classList.add('on');
  if(mode==='cal'){S.newMarks=[];$('mark').textContent='NOW!';$('mark').hidden=false;$('mark').focus();$('cal').textContent='DONE';msg('Hit NOW or the space bar. Press DONE at the end.')}
@@ -367,7 +325,7 @@ const cv=$('cv'),g=cv.getContext('2d');
 const H=96;let W=160;
 let duckY=.48;
 const layout=()=>{const c=cv.getBoundingClientRect(),tv=document.querySelector('.tv').getBoundingClientRect(),say=$('say').getBoundingClientRect();
- duckY=tv.left<c.left+c.width*.3?(say.bottom+6-c.top)/c.height:.48};
+ duckY=tv.left<c.left+c.width*.3?(say.bottom+18-c.top)/c.height:.48};
 const ro=new ResizeObserver(()=>{W=Math.max(80,Math.round(H*cv.clientWidth/Math.max(1,cv.clientHeight)));cv.width=W;cv.height=H;layout()});
 ro.observe(cv);
 document.fonts?.ready.then(layout);addEventListener('load',layout);
