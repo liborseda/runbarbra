@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Security policy: scripts only from this site and YouTube, frames only from YouTube, nothing else from outside. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://www.youtube.com; font-src 'self'; connect-src 'self' https://www.youtube.com; media-src 'self' blob: data:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- YouTube refuses to play embeds that don't receive the page's address (error 153), so never use "no-referrer". -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RunBarbra</title>
 <meta name="description" content="Type your friends’ names, hit PLAY, and a retro robot shouts them over Barbra Streisand. A tribute to GoBarbra (2010).">
@@ -19,37 +23,48 @@
 <base href="/runbarbra/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.youtube.com">
 <style>
+/* Fonts are served from this site (SIL Open Font License, see fonts/), so visitors make no request to Google. */
+@font-face{font-family:"Pixelify Sans";font-weight:400 700;font-display:swap;src:url(fonts/pixelify-sans-cyrillic.woff2) format("woff2");unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:"Pixelify Sans";font-weight:400 700;font-display:swap;src:url(fonts/pixelify-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Pixelify Sans";font-weight:400 700;font-display:swap;src:url(fonts/pixelify-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Press Start 2P";font-weight:400;font-display:swap;src:url(fonts/press-start-2p-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{color-scheme:dark;--deep:#140d45;--sky:#24196b;--ink:#fff6e0;--dim:#c9bff5;--gold:#ffd23f;--pink:#ff4fa3;--black:#07051c;--px:0 -4px 0 var(--black),0 4px 0 var(--black),-4px 0 0 var(--black),4px 0 0 var(--black)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1{font:400 clamp(22px,4.4vw,44px)/1.15 "Press Start 2P",monospace;margin:0;color:var(--gold);text-shadow:4px 4px 0 var(--black)}
 button,.say{font-family:"Pixelify Sans",monospace;font-weight:700}
 p{margin:0}
 [hidden]{display:none!important}
 .hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:var(--sky);display:grid;grid-template-rows:auto 1fr auto}
-#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#cv{position:absolute;top:0;left:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .top,.stage,.bar{position:relative}
 .top{padding:20px clamp(16px,4vw,40px)}
 .stage{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:center;padding:8px clamp(16px,4vw,40px)}
 .say{flex:1 1 320px;align-self:flex-start;margin-top:2vh;text-align:center;font-size:clamp(36px,6.5vw,72px);line-height:1.2;pointer-events:none;overflow-wrap:anywhere;min-height:1.3em}
 .say span{display:inline-block;text-shadow:4px 4px 0 var(--black),-2px -2px 0 var(--black);animation:bob 1s steps(4) infinite}
 .say.pop{animation:pop .45s steps(5)}
+.say.long{font-size:clamp(28px,5vw,60px)}
+.say.xlong{font-size:clamp(22px,3.6vw,44px)}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @keyframes pop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 .tv{flex:0 1 440px;background:var(--black);padding:10px;box-shadow:0 -6px 0 var(--pink),0 6px 0 var(--pink),-6px 0 0 var(--pink),6px 0 0 var(--pink)}
-#ytp,.tv iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;min-width:300px;border:0}
+#ytp,.tv iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;min-width:200px;border:0}
 #tvNote{color:var(--dim);font-size:15px;padding-top:6px}
 #tvNote:empty{display:none}
+#custom{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:15px;padding-top:10px}
+.mini{min-height:44px;padding:8px 12px;font-size:15px}
+.nojs{color:var(--ink);font-size:15px;padding-top:6px}
 .bar{width:min(100%,1000px);margin:0 auto;padding:16px clamp(16px,4vw,40px) 28px;display:grid;gap:16px}
 .deck{display:flex;gap:16px 20px;flex-wrap:wrap;align-items:end}
 .deck>label{flex:1 1 300px;display:grid;gap:6px;font-weight:600;text-shadow:2px 2px 0 var(--black)}
+.lbl{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
+#count{font-size:15px;color:var(--gold)}
 .deck input[type=text]{min-height:64px;font-size:22px;padding:12px 16px}
 .opts{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center}
-input[type=text]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);background:var(--ink);border:0;padding:10px 12px;min-height:48px;width:100%;box-shadow:var(--px)}
-button{font-size:19px;cursor:pointer;border:0;min-height:48px;padding:12px 18px;color:var(--black);background:var(--gold);box-shadow:var(--px),inset -4px -4px 0 #d69a00}
+input[type=text]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);background:var(--ink);border:0;border-radius:0;padding:10px 12px;min-height:48px;width:100%;box-shadow:var(--px)}
+button{font-size:19px;cursor:pointer;border:0;border-radius:0;min-height:48px;padding:12px 18px;color:var(--black);background:var(--gold);box-shadow:var(--px),inset -4px -4px 0 #d69a00;touch-action:manipulation}
 button:active{transform:translate(2px,2px)}
 button:disabled{opacity:.5;cursor:default}
 .go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:64px;padding:12px 40px;font:400 clamp(22px,3vw,30px)/1 "Press Start 2P",monospace;background:var(--pink);color:#fff;text-shadow:3px 3px 0 #8a0f4d;box-shadow:var(--px),inset -6px -6px 0 #c01c6f}
@@ -66,18 +81,20 @@ button:disabled{opacity:.5;cursor:default}
 .seg span{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;font-weight:700;font-size:18px;cursor:pointer;background:var(--deep);color:var(--ink);box-shadow:var(--px)}
 .seg input:checked+span{background:var(--gold);color:var(--black)}
 .seg input:focus-visible+span{outline:4px solid var(--gold);outline-offset:6px}
-#vnote{flex-basis:100%;color:var(--ink);text-shadow:2px 2px 0 var(--black);font-size:15px}
+#vnote{flex-basis:100%;color:var(--ink);text-shadow:2px 2px 0 var(--black);font-size:15px;overflow-wrap:anywhere}
 #vnote:empty{display:none}
 .admin{max-width:1240px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 28px;color:var(--dim);font-size:15px}
 .admin summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .admin .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .admin label{display:grid;gap:6px}
-input[type=number]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);background:var(--ink);border:0;padding:10px 12px;min-height:48px;width:100%;box-shadow:var(--px)}
+.admin .grow{flex:1 1 320px}
+.admin .num{flex:0 1 200px}
 .foot{max-width:1240px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 28px}
 .foot .admin{padding:0}
 .tribute{color:var(--dim);font-size:15px;margin-top:10px}
 #msg{min-height:1.5em;color:var(--gold);margin-top:12px}
-@media (max-width:700px){.stage{row-gap:170px}.say{margin-top:0}.go{flex:1 1 100%;min-height:76px}}
+/* Phones: the gap for the duck shrinks on short screens, so PLAY stays above the fold. */
+@media (max-width:700px){.top{padding:14px 16px 4px}.stage{row-gap:170px;row-gap:clamp(84px,calc(100vh - 545px),170px);row-gap:clamp(84px,calc(100svh - 545px),170px)}.say{margin-top:0}.bar{gap:12px;padding-top:12px}.deck{gap:12px}.deck input[type=text]{min-height:56px}.go{flex:1 1 100%;min-height:68px}}
 @media (prefers-reduced-motion:reduce){.say span,.say.pop,.go{animation:none!important}}
 </style>
 </head>
@@ -86,13 +103,18 @@ input[type=number]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);b
  <canvas id="cv" width="160" height="96" aria-hidden="true"></canvas>
  <div class="top"><h1>RunBarbra</h1></div>
  <div class="stage">
-  <div class="say" id="say" aria-live="polite"></div>
-  <div class="tv"><div id="ytp"></div><p id="tvNote">Loading the clip…</p></div>
+  <div class="say" id="say" aria-hidden="true"></div>
+  <div class="tv">
+   <div id="ytp"></div>
+   <p id="tvNote" role="status"></p>
+   <noscript><p class="nojs">RunBarbra needs JavaScript. Turn it on and reload the page.</p></noscript>
+   <p id="custom" hidden>This isn’t the original video. <button type="button" class="mini" id="orig">USE THE ORIGINAL</button></p>
+  </div>
  </div>
- <form class="bar" id="form">
+ <form class="bar" id="form" novalidate>
   <div class="deck">
-   <label for="names">Names
-    <input type="text" id="names" maxlength="200" autocomplete="off" placeholder="Mike, Anna, Tom">
+   <label for="names"><span class="lbl">Names <span id="count"></span></span>
+    <input type="text" id="names" maxlength="200" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Mike, Anna, Tom">
    </label>
    <button type="submit" class="go" id="play">PLAY</button>
   </div>
@@ -100,7 +122,7 @@ input[type=number]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);b
    <div class="seg" id="voices" role="radiogroup" aria-label="Voice"></div>
    <button type="button" class="ghost" id="share">SHARE LINK</button>
   </div>
-  <p id="vnote"></p>
+  <p id="vnote" role="status"></p>
  </form>
 </section>
 <footer class="foot">
@@ -108,67 +130,93 @@ input[type=number]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);b
   <summary>Change the video</summary>
   <p>If the clip stops working, paste another YouTube link of the song and set when the first “Barbra Streisand” is sung. The other shouts follow the beat (128 BPM). Saved in this browser and in the page address, so you can share the link.</p>
   <div class="row">
-   <label for="yt" style="flex:1 1 320px">YouTube link
-    <input type="text" id="yt" autocomplete="off" value="https://www.youtube.com/watch?v=9VQdVA2hjsA"></label>
-   <label for="first" style="flex:0 1 200px">First shout (seconds)
-    <input type="number" id="first" min="0" max="600" step="0.05" value="15.75" inputmode="decimal"></label>
+   <label for="yt" class="grow">YouTube link
+    <input type="text" id="yt" autocomplete="off" spellcheck="false" inputmode="url" value="https://www.youtube.com/watch?v=9VQdVA2hjsA"></label>
+   <label for="first" class="num">First shout (seconds)
+    <input type="text" id="first" value="15.75" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
   </div>
   <div class="row">
    <button type="button" id="ytLoad">LOAD</button>
    <button type="button" id="tryFirst">TEST FIRST SHOUT</button>
    <button type="button" id="reset">RESET</button>
   </div>
-  <p id="msg"></p>
+  <p id="msg" role="status"></p>
  </details>
  <p class="tribute">A tribute to GoBarbra (2010).</p>
 </footer>
 
 <script>
 {
+// Everything that comes from the address, from storage or from YouTube is treated as untrusted
+// text: it is checked before use and only ever shown with textContent.
 const $=i=>document.getElementById(i);
 const RB=['#ff3b3b','#ff9a1f','#ffe11f','#4fdc3a','#2fa7ff','#8a4dff'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse=matchMedia('(pointer: coarse)').matches;
 const msg=t=>{$('msg').textContent=t};
-const DUCK_VOL=5,MUTE=0.9,BPM=128,LEAD=0.1,AHEAD=0.3;
+const note=t=>{$('vnote').textContent=t};
+const tvNote=t=>{$('tvNote').textContent=t};
+const DUCK_VOL=5,MUTE=0.9,BPM=128,LEAD=0.1,AHEAD=0.3,LATE=0.25;
 // The song is 128 BPM: one bar = 4 beats = 1.875 s, 8 bars = 15 s.
 // "Barbra Streisand" is sung on these bars, counted from the first shout.
 const BARS=[0,8,20,52,60,68,76];
 const DEFAULT={id:'9VQdVA2hjsA',first:15.75}; // first shout tuned by ear
-const S={playing:false,mode:'',ni:0,timer:0,anchor:0,bpm:BPM,first:DEFAULT.first};
+const MAXLEN=200; // the names field holds at most this many characters
+const S={playing:false,pending:false,run:0,timer:0,anchor:0,first:DEFAULT.first};
+const timers=[];
 
-/* ---------- prefs ---------- */
+/* ---------- saved settings ---------- */
 const KEY='jmeno-na-beat';
 let saved={};
-try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-if(saved.names)$('names').value=saved.names;
-const Q=new URLSearchParams(location.search);
-if(Q.get('v'))$('yt').value='https://www.youtube.com/watch?v='+Q.get('v');
-else if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
-if(Q.get('first'))$('first').value=Q.get('first');else if(saved.first)$('first').value=saved.first;
-const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,first:$('first').value,voice:voiceNow()||saved.voice}))}catch(e){}};
-// Names in the address: /runbarbra/matej-kourilek or /runbarbra/anna,tom (404.html is a copy of this page)
-const BASE=new URL(document.baseURI).pathname;
-const slugOf=v=>v.split(/[,;\n]/).map(n=>n.trim().toLowerCase().replace(/[\/?#%\\]+/g,'').replace(/\s+/g,'-')).filter(Boolean).join(',');
-const fromSlug=v=>v.split(/[,+]/).map(n=>n.replace(/[-_]+/g,' ').trim().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase())).filter(Boolean).join(', ');
-{let rest=location.pathname.startsWith(BASE)?location.pathname.slice(BASE.length):'';
- try{rest=decodeURIComponent(rest)}catch(e){}
- rest=rest.replace(/\/+$/,'');
- if(rest&&!/^index\.html$/.test(rest))$('names').value=fromSlug(rest);
- else if(location.hash.length>1){try{$('names').value=fromSlug(decodeURIComponent(location.hash.slice(1)))}catch(e){}}}
-const shareUrl=()=>location.origin+BASE+encodeURI(slugOf($('names').value))+location.search;
-const syncUrl=()=>history.replaceState(null,'',BASE+encodeURI(slugOf($('names').value))+location.search);
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))saved=o}catch(e){}
+const text=(v,max)=>typeof v==='string'?v.slice(0,max||MAXLEN):'';
+function store(patch){saved=Object.assign({},saved,patch);try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
+const replaceUrl=u=>{try{history.replaceState(null,'',u)}catch(e){}};
 
 /* ---------- names ---------- */
-const names=()=>{const l=$('names').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);return l.length?l:['Mike','Anna','Tom']};
-function show(n,pop){
- const say=$('say');say.innerHTML='';
- [...n].forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch===' '?'\u00a0':ch;s.style.color=RB[i%6];s.style.animationDelay=(-i*.12)+'s';say.append(s)});
- if(pop){say.classList.remove('pop');void say.offsetWidth;say.classList.add('pop')}
+// Control, zero-width and text-direction characters are dropped from names.
+const JUNK=/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+const tidy=s=>s.normalize('NFC').replace(JUNK,'').replace(/\s+/g,' ').trim();
+const parse=v=>String(v).split(/[,;\n]/).map(tidy).filter(Boolean);
+// The song has 7 shouts, so only the first 7 names are used.
+const names=()=>{const l=parse($('names').value).slice(0,BARS.length);return l.length?l:['Mike','Anna','Tom']};
+// Names in the address: /runbarbra/matej-kourilek or /runbarbra/anna,tom (404.html forwards those here as #matej-kourilek)
+const BASE=new URL(document.baseURI).pathname;
+const slugOf=v=>parse(v).map(n=>n.toLowerCase().replace(/[\/?#%\\+,;]+/g,'').replace(/ /g,'-').replace(/^[.\-]+$/,'')).filter(Boolean).join(',');
+function fromSlug(v){
+ let out='';
+ for(const raw of v.split(/[,+]/)){
+  const n=tidy(raw.replace(/[-_]+/g,' ')).replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+  if(!n||/^[.\s]+$/.test(n))continue;
+  const next=out?out+', '+n:n;
+  if(next.length>MAXLEN){if(!out)out=n.slice(0,MAXLEN);break}
+  out=next;
+ }
+ return out;
 }
-show(names()[0]);
-$('names').addEventListener('input',()=>{if(!S.playing)show(names()[0])});
-$('names').addEventListener('change',store);
+let fromHash=false,addr='';
+{let rest=location.pathname.startsWith(BASE)?location.pathname.slice(BASE.length):'';
+ rest=rest.replace(/\/+$/,'');
+ if(rest==='index.html')rest='';
+ if(!rest&&location.hash.length>1){rest=location.hash.slice(1);fromHash=true}
+ try{rest=decodeURIComponent(rest)}catch(e){}
+ addr=rest?fromSlug(rest):''}
+$('names').value=addr||text(saved.names);
+const shareUrl=()=>location.origin+BASE+encodeURI(slugOf($('names').value))+location.search;
+const syncUrl=()=>replaceUrl(BASE+encodeURI(slugOf($('names').value))+location.search);
+if(fromHash&&addr)syncUrl(); // show /runbarbra/anna rather than /runbarbra/#anna
+function countNote(){const n=parse($('names').value).length;$('count').textContent=n>BARS.length?'only the first '+BARS.length+' fit the song':''}
+let seg=null;
+const letters=s=>{try{if(!seg&&window.Intl&&Intl.Segmenter)seg=new Intl.Segmenter(undefined,{granularity:'grapheme'});if(seg)return Array.from(seg.segment(s),x=>x.segment)}catch(e){}return Array.from(s)};
+function show(n,pop){
+ const say=$('say'),l=letters(n);say.textContent='';
+ say.classList.toggle('long',l.length>12&&l.length<=24);say.classList.toggle('xlong',l.length>24);
+ l.forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch===' '?'\u00a0':ch;s.style.color=RB[i%6];s.style.animationDelay=(-i*.12)+'s';say.append(s)});
+ if(pop&&!reduce){say.classList.remove('pop');void say.offsetWidth;say.classList.add('pop')}
+}
+show(names()[0]);countNote();
+$('names').addEventListener('input',()=>{if(!S.playing)show(names()[0]);countNote()});
+$('names').addEventListener('change',()=>store({names:$('names').value}));
 
 /* ---------- voices ---------- */
 // Built-in voices: eSpeak (vendor/mespeak.js) sounds the same on every device.
@@ -177,185 +225,301 @@ const PRESETS=[
  {id:'es:gramps',label:'Gramps',variant:'croak',pitch:20,speed:125},
  {id:'es:tin',label:'Tin',variant:'klatt3',pitch:70,speed:165}];
 // Apple devices also offer their British Reed, Grandpa and Eddy voices.
-const hasTTS='speechSynthesis' in window;
+const hasTTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 const PICK=['Reed','Grandpa','Eddy'];
-const clean=n=>n.replace(/^com\.apple\.\S*\./i,'').replace(/\s*\(.*\)$/,'');
+const clean=n=>String(n).replace(/^com\.apple\.\S*\./i,'').replace(/\s*\(.*\)$/,'');
 const rank=v=>PICK.findIndex(n=>new RegExp('^'+n+'\\b','i').test(clean(v.name)));
-let apple=[],actx=null,gain=null,chosenVoice='';
-const ES={ready:false,cache:new Map()};
-function audio(){
- if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();gain=actx.createGain();gain.gain.value=1.4;gain.connect(actx.destination)}
- return actx;
-}
+const esc=s=>window.CSS&&CSS.escape?CSS.escape(s):String(s).replace(/["\\]/g,'\\$&');
+const voiceNow=()=>{const r=document.querySelector('input[name=voice]:checked');return r?r.value:''};
+let apple=[],chosenVoice='';
 function renderVoices(){
- const box=$('voices');let want=chosenVoice||saved.voice||'';box.innerHTML='';
+ const box=$('voices'),had=box.contains(document.activeElement);
+ let want=chosenVoice||text(saved.voice,300);
  if(want&&!/^(es|ss):/.test(want))want='ss:'+want; // saved before the built-in voices existed
+ box.textContent='';
  const list=PRESETS.map(p=>({id:p.id,label:p.label})).concat(apple.map(v=>({id:'ss:'+v.voiceURI,label:clean(v.name)})));
  list.forEach((v,i)=>{const l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');
   r.type='radio';r.name='voice';r.id='v'+i;r.value=v.id;s.textContent=v.label;
-  r.addEventListener('change',()=>{chosenVoice=r.value;store();prerender();audio().resume();say(names()[0])});
+  r.addEventListener('change',()=>{chosenVoice=r.value;store({voice:r.value});unlock();prerender();if(!S.playing)say(names()[0],0)});
   l.append(r,s);box.append(l)});
- (box.querySelector('input[value="'+CSS.escape(want||'')+'"]')||box.querySelector('input')).checked=true;
+ const pick=box.querySelector('input[value="'+esc(want)+'"]')||box.querySelector('input');
+ pick.checked=true;if(had)pick.focus();
 }
 function loadApple(){
- const all=speechSynthesis.getVoices();if(!all.length)return;
+ let all=[];try{all=speechSynthesis.getVoices()||[]}catch(e){}
  const ours=all.filter(v=>/^en/i.test(v.lang)&&rank(v)>=0),gb=ours.filter(v=>/^en[-_]GB/i.test(v.lang));
  const seen=new Set();
- apple=(gb.length?gb:ours).sort((a,b)=>rank(a)-rank(b)).filter(v=>{const k=rank(v);if(seen.has(k))return false;seen.add(k);return true});
- renderVoices();
+ const next=(gb.length?gb:ours).sort((a,b)=>rank(a)-rank(b)).filter(v=>{const k=rank(v);if(seen.has(k))return false;seen.add(k);return true});
+ if(next.map(v=>v.voiceURI).join()===apple.map(v=>v.voiceURI).join())return; // nothing new
+ apple=next;renderVoices();
 }
 renderVoices();
-if(hasTTS){loadApple();speechSynthesis.addEventListener?.('voiceschanged',loadApple)}
-{
- const s=document.createElement('script');s.src='vendor/mespeak.js';
- s.onload=()=>{ES.ready=!!window.meSpeak;prerender()};
- s.onerror=()=>{$('vnote').textContent='The voice engine didn’t load. Reload the page.'};
- document.head.append(s);
+if(hasTTS){loadApple();try{speechSynthesis.addEventListener('voiceschanged',loadApple)}catch(e){speechSynthesis.onvoiceschanged=loadApple}}
+
+/* ---------- audio ---------- */
+let actx=null,gain=null,ssReady=false,hinted=false;
+function audio(){
+ if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  try{actx=new AC();gain=actx.createGain();gain.gain.value=1.4;gain.connect(actx.destination);actx.onstatechange=()=>{if(actx.state==='running'&&hinted){hinted=false;note('')}}}catch(e){actx=null}}
+ return actx;
 }
-// Render a name with a built-in voice once, then reuse the audio.
-function esBuffer(text,id){
- const p=PRESETS.find(x=>x.id===id);if(!p||!ES.ready)return null;
- const k=id+'|'+text;
- if(!ES.cache.has(k)){
-  let raw=null;try{raw=meSpeak.speak(text,{rawdata:'array',variant:p.variant,pitch:p.pitch,speed:p.speed})}catch(e){}
-  ES.cache.set(k,raw?audio().decodeAudioData(new Uint8Array(raw).buffer).catch(()=>null):Promise.resolve(null));
- }
- return ES.cache.get(k);
+function resume(){if(actx&&actx.state!=='running')try{const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+// Browsers only allow sound after a tap or a key press: switch the voices on inside one.
+function unlock(){
+ const c=audio();
+ if(c){resume();try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
+ if(hasTTS&&!ssReady&&voiceNow().startsWith('ss:')){ssReady=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 }
-function prerender(){const id=voiceNow();if(ES.ready&&id.startsWith('es:'))for(const n of names())esBuffer(n,id)}
-let preT=0;$('names').addEventListener('input',()=>{clearTimeout(preT);preT=setTimeout(prerender,400)});
-const live=[];
-// Say text `inSec` seconds from now.
-function say(text,inSec=0){
- const id=voiceNow()||PRESETS[0].id,b=id.startsWith('es:')?esBuffer(text,id):null;
- if(!b){setTimeout(()=>speakSS(text,id.startsWith('ss:')?id.slice(3):''),Math.max(0,(inSec-LEAD)*1000));return}
+['click','touchend','keydown'].forEach(t=>addEventListener(t,resume,{capture:true,passive:true}));
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} // iPhone: play even with the silent switch on
+function soundHint(){if(!hinted){hinted=true;note('Tap anywhere on the page to turn on the robot voice.')}}
+
+/* ---------- built-in voices (eSpeak) ---------- */
+const ES={ready:false,cache:new Map()};
+function engineFail(){note('The robot voices didn’t load. Reload the page to try again.')}
+{const s=document.createElement('script');s.src='vendor/mespeak.js';
+ s.onload=()=>{ES.ready=!!(window.meSpeak&&meSpeak.speak);if(ES.ready)prerender();else engineFail()};
+ s.onerror=engineFail;document.head.append(s)}
+const decode=ab=>new Promise(res=>{const c=audio();if(!c)return res(null);
+ try{const r=c.decodeAudioData(ab,res,()=>res(null));if(r&&r.then)r.then(res,()=>res(null))}catch(e){res(null)}});
+// Render a name once per voice and reuse the audio; the 60 most recent are kept.
+function esBuffer(name,id){
+ const p=PRESETS.find(x=>x.id===id);if(!p||!ES.ready||!audio())return null;
+ const k=id+'|'+name;let b=ES.cache.get(k);
+ if(b)ES.cache.delete(k);
+ else{let raw=null;try{raw=meSpeak.speak(name,{rawdata:'array',variant:p.variant,pitch:p.pitch,speed:p.speed})}catch(e){}
+  b=raw&&raw.length>44?decode(new Uint8Array(raw).buffer):Promise.resolve(null)}
+ ES.cache.set(k,b);
+ if(ES.cache.size>60)ES.cache.delete(ES.cache.keys().next().value);
+ return b;
+}
+// Render the names ahead of time, one per task, so typing and the animation stay smooth.
+let preT=0,typeT=0;
+function prerender(){
+ clearTimeout(preT);const id=voiceNow();
+ if(!ES.ready||!id.startsWith('es:'))return;
+ const todo=names().filter(n=>!ES.cache.has(id+'|'+n));
+ const step=()=>{const n=todo.shift();if(n===undefined)return;esBuffer(n,id);preT=setTimeout(step,0)};
+ preT=setTimeout(step,0);
+}
+$('names').addEventListener('input',()=>{clearTimeout(typeT);typeT=setTimeout(prerender,500)});
+// Run fn after ms, unless the song was stopped, restarted or moved in the meantime.
+function later(fn,ms,run){const r=run===undefined?S.run:run;const t=setTimeout(()=>{const i=timers.indexOf(t);if(i>=0)timers.splice(i,1);if(r===S.run)fn()},Math.max(0,ms));timers.push(t)}
+const live=new Set();
+// Say `name` `inSec` seconds from now. A shout carries its `run`, a preview doesn't.
+function say(name,inSec,run){
+ const id=voiceNow()||PRESETS[0].id,ok=()=>run===undefined||(run===S.run&&S.playing);
+ const b=id.startsWith('es:')?esBuffer(name,id):null;
+ if(!b){later(()=>{if(ok())speakSS(name,id.startsWith('ss:')?id.slice(3):'')},(inSec-LEAD)*1000,run);return}
  const c=audio(),at=c.currentTime+inSec;
- b.then(buf=>{if(!buf||!S.playing&&inSec>0)return;const src=c.createBufferSource();src.buffer=buf;src.connect(gain);src.start(Math.max(c.currentTime,at));live.push(src);src.onended=()=>live.splice(live.indexOf(src),1)});
+ b.then(buf=>{
+  if(!buf||!ok())return;
+  if(c.state!=='running'&&run!==undefined){soundHint();return}
+  const src=c.createBufferSource();src.buffer=buf;src.connect(gain);
+  src.onended=()=>live.delete(src);live.add(src);src.start(Math.max(c.currentTime,at));
+ });
 }
-function speakSS(text,uri){
+function speakSS(name,uri){
  if(!hasTTS)return;
- const u=new SpeechSynthesisUtterance(text),v=apple.find(v=>v.voiceURI===uri);
- if(v){try{u.voice=v;u.lang=v.lang}catch(e){}}else u.lang='en-GB';
- speechSynthesis.cancel();speechSynthesis.speak(u);
+ try{const u=new SpeechSynthesisUtterance(name),v=apple.find(x=>x.voiceURI===uri);
+  u.lang=v&&v.lang||'en-GB';if(v)try{u.voice=v}catch(e){}
+  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
-function hush(){for(const s of live.splice(0))try{s.stop()}catch(e){}if(hasTTS)speechSynthesis.cancel()}
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function hush(){live.forEach(s=>{try{s.stop()}catch(e){}});live.clear();if(hasTTS)try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- shout times ---------- */
 const shoutTimes=()=>BARS.map(b=>S.first+b*4*60/BPM);
 
 /* ---------- YouTube ---------- */
-const Y={rate:1,p:null,ready:false,failed:false,id:'',state:-1,last:0,at:0,times:[],i:0,undo:0,prev:0};
-const ytId=u=>{u=String(u).trim();const m=u.match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/);return m?m[1]:''};
+const Y={p:null,ready:false,failed:false,id:'',want:'',state:-1,rate:1,last:0,at:0,prev:0,times:[],i:0,undo:0,vol:100,ducked:false,since:0,blockT:0,hint:false};
+const link=id=>'https://www.youtube.com/watch?v='+id;
+// A YouTube link or an 11-character video ID -> the ID, or '' if it isn't one.
+function ytId(u){
+ u=String(u||'').trim();
+ if(/^[\w-]{11}$/.test(u))return u;
+ let url;try{url=new URL(/^[a-z][a-z0-9+.-]*:/i.test(u)?u:'https://'+u)}catch(e){return ''}
+ if(!/^https?:$/.test(url.protocol))return '';
+ const h=url.hostname.toLowerCase().replace(/^(www|m|music)\./,'');
+ let id='';
+ if(h==='youtu.be')id=url.pathname.split('/')[1]||'';
+ else if(h==='youtube.com'||h==='youtube-nocookie.com'){
+  id=url.searchParams.get('v')||'';
+  const m=url.pathname.match(/^\/(?:embed|shorts|live|v|e)\/([^/]+)/);if(!id&&m)id=m[1];
+ }
+ return /^[\w-]{11}$/.test(id)?id:'';
+}
+const firstNum=v=>{if(v===null||v===undefined||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0&&n<=600?Math.round(n*100)/100:null};
+// Which clip: a ?v= link wins for this visit only; otherwise the one saved with LOAD; otherwise the original.
+{const Q=new URLSearchParams(location.search);
+ const qv=ytId(Q.get('v')),qf=firstNum(Q.get('first'));
+ let sv=ytId(text(saved.vid,100)||text(saved.yt,300));if(sv==='uu_zwdmz0hE')sv=''; // an old default that stopped working
+ const sf=firstNum(saved.first);
+ Y.want=qv||sv||DEFAULT.id;
+ S.first=qf!==null?qf:!qv&&sf!==null?sf:DEFAULT.first;
+ $('yt').value=link(Y.want);$('first').value=S.first}
+function showCustom(){$('custom').hidden=Y.want===DEFAULT.id}
+showCustom();
 function ytTime(){
- const p=Y.p;if(!p||!Y.ready)return 0;
- const t=p.getCurrentTime()||0,now=performance.now();
+ if(!Y.p||!Y.ready)return 0;
+ let t=0;try{t=+Y.p.getCurrentTime()||0}catch(e){}
+ const now=performance.now();
  if(t!==Y.last){Y.last=t;Y.at=now}
  return Y.state===1?Y.last+(now-Y.at)/1000*Y.rate:Y.last;
 }
-function ready(){$('tvNote').textContent=''}
+function getVol(){try{const v=Y.p.getVolume();return typeof v==='number'&&v>=0&&v<=100?v:100}catch(e){return 100}}
+function setVol(v){try{Y.p.setVolume(Math.round(v))}catch(e){}}
+// While a name is shouted the clip dips to 5% of the listener's own volume, then comes back.
+function duck(){if(!Y.ducked){Y.vol=getVol();Y.ducked=true}setVol(Y.vol*DUCK_VOL/100)}
+function unduck(){Y.undo=0;if(Y.ducked){Y.ducked=false;setVol(Y.vol)}}
+addEventListener('pagehide',unduck);
+const BLOCKED='If the clip doesn’t start, tap ▶ in the video.';
+function onState(e){
+ const s=e&&e.data;Y.state=s;
+ if(s===1){
+  clearTimeout(Y.blockT);if(Y.hint){Y.hint=false;tvNote('')}
+  if(!S.playing){arm(ytTime());resume();prerender()} // started with YouTube's own button
+ }else if(s===2){if(S.playing&&performance.now()-Y.since>1000)disarm()} // paused in the player
+ else if(s===0){if(S.playing)disarm()} // the clip ended
+}
+function onErr(e){
+ const c=e&&e.data;disarm();
+ const where=' Paste another link under “Change the video” below.';
+ tvNote(c===101||c===150?'This clip can’t be played outside YouTube.'+where:
+  c===100?'This clip was removed or made private.'+where:
+  c===2?'That isn’t a valid YouTube video.'+where:
+  c===153?'YouTube refused to play because it didn’t get this page’s address. If a privacy add-on hides it, allow it for this site.':
+  'The clip didn’t play (YouTube error '+String(c).slice(0,10)+'). Reload the page, or try another link under “Change the video” below.');
+ if(c===2||c===100||c===101||c===150)$('admin').open=true;
+}
+function ytFail(){if(!Y.ready){Y.failed=true;tvNote('YouTube didn’t load. Check your connection or any blocker add-on, then reload the page.')}}
 function ytLoad(){
- const id=ytId($('yt').value);
- if(!id){msg('That doesn’t look like a YouTube link.');return}
  if(!window.YT||!YT.Player)return;
- Y.id=id;
- if(Y.p&&Y.ready){stop();Y.p.cueVideoById(id);ready();return}
- if(Y.p)return;
- Y.p=new YT.Player('ytp',{videoId:id,playerVars:{playsinline:1,rel:0},events:{
-  onReady:()=>{Y.ready=true;ready()},
-  onStateChange:e=>{Y.state=e.data;if(e.data===0&&S.playing)stop()},
-  onPlaybackRateChange:e=>{Y.rate=e.data},
-  onError:e=>{stop();$('tvNote').textContent=e.data===101||e.data===150?'This clip can’t be embedded. Paste another link under Change the video below.':'The clip didn’t load. Check the link under Change the video below.'}
- }});
+ if(Y.p){if(Y.ready&&Y.want!==Y.id){disarm();try{Y.p.cueVideoById(Y.want)}catch(e){}Y.id=Y.want;tvNote('')}return}
+ Y.id=Y.want;
+ try{Y.p=new YT.Player('ytp',{videoId:Y.id,playerVars:{playsinline:1,rel:0},events:{
+  onReady:()=>{Y.ready=true;Y.failed=false;tvNote('');
+   if(Y.want!==Y.id){try{Y.p.cueVideoById(Y.want)}catch(e){}Y.id=Y.want}
+   if(S.pending)start(0)},
+  onStateChange:onState,
+  onPlaybackRateChange:e=>{Y.rate=e&&e.data>0?+e.data:1},
+  onError:onErr,
+  onAutoplayBlocked:()=>{if(S.playing){Y.hint=true;tvNote(BLOCKED)}}
+ }})}catch(e){ytFail()}
 }
 window.onYouTubeIframeAPIReady=ytLoad;
-{
- const fail=()=>{if(!Y.ready){Y.failed=true;$('tvNote').textContent='YouTube didn’t load. Check your connection and reload.'}};
- const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.head.append(s);
- setTimeout(()=>{if(!window.YT||!YT.Player)fail()},8000);
-}
+{tvNote('Loading the clip…');
+ const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=ytFail;document.head.append(s);
+ setTimeout(()=>{if(!Y.ready)ytFail()},15000)}
 
 /* ---------- transport ---------- */
 function tick(){
  if(!S.playing)return;
  const t=ytTime();
- if(Math.abs(t-Y.prev)>1.5){const i=Y.times.findIndex(x=>x>t);Y.i=i<0?Y.times.length:i;if(Y.undo){Y.p.setVolume(100);Y.undo=0}}
+ if(Math.abs(t-Y.prev)>1.5){ // the listener jumped in the clip: forget what was queued
+  S.run++;while(timers.length)clearTimeout(timers.pop());hush();unduck();
+  const i=Y.times.findIndex(x=>x>t);Y.i=i<0?Y.times.length:i;
+ }
  Y.prev=t;
  while(Y.i<Y.times.length&&t>=Y.times[Y.i]-AHEAD){
-  const T=Y.times[Y.i++],inSec=Math.max(0,(T-t)/Y.rate),l=names(),n=l[S.ni++%l.length];
-  say(n,inSec);
-  setTimeout(()=>show(n,true),inSec*1000);
-  setTimeout(()=>{if(S.playing)Y.p.setVolume(DUCK_VOL)},Math.max(0,inSec*1000-50));
+  const k=Y.i++,T=Y.times[k],inSec=(T-t)/Y.rate;
+  if(inSec<-LATE)continue; // far too late (the page was busy): skip rather than shout off the beat
+  const l=names(),n=l[k%l.length],run=S.run;
+  say(n,Math.max(0,inSec),run);
+  later(()=>show(n,true),inSec*1000,run);
+  later(duck,inSec*1000-50,run);
   Y.undo=Math.max(Y.undo,T+MUTE);
  }
- if(Y.undo&&t>=Y.undo){Y.p.setVolume(100);Y.undo=0}
+ if(Y.undo&&t>=Y.undo)unduck();
 }
-function start(from=0){
- stop();
- S.ni=0;S.anchor=S.first;
+// Shouts follow the clip: arm() starts listening at `from` seconds, disarm() stops and cancels everything queued.
+function arm(from){
+ S.playing=true;S.pending=false;S.run++;S.anchor=S.first;
  Y.times=shoutTimes();Y.undo=0;Y.prev=from;Y.last=from;Y.at=performance.now();
  const i=Y.times.findIndex(x=>x>from);Y.i=i<0?Y.times.length:i;
- Y.p.unMute();Y.p.setVolume(100);Y.p.setPlaybackRate(1);Y.p.seekTo(from,true);Y.p.playVideo();
- S.playing=true;S.timer=setInterval(tick,25);
+ clearInterval(S.timer);S.timer=setInterval(tick,25);
  $('play').textContent='STOP';$('play').classList.add('on');
 }
-function stop(){
- clearInterval(S.timer);
- if(S.playing&&Y.ready){try{Y.p.pauseVideo();Y.p.setVolume(100)}catch(e){}}
- S.playing=false;Y.undo=0;
- hush();
+function disarm(){
+ S.playing=false;S.pending=false;S.run++;
+ clearInterval(S.timer);clearTimeout(Y.blockT);
+ while(timers.length)clearTimeout(timers.pop());
+ unduck();hush();
+ if(Y.hint){Y.hint=false;tvNote('')}
  $('play').textContent='PLAY';$('play').classList.remove('on');
 }
+function start(from){
+ disarm();
+ const v=getVol();Y.vol=v<10?100:v; // a volume left near zero is treated as stuck
+ try{Y.p.unMute();setVol(Y.vol);Y.p.setPlaybackRate(1);Y.p.seekTo(from,true);Y.p.playVideo()}catch(e){}
+ Y.since=performance.now();
+ arm(from);
+ Y.blockT=setTimeout(()=>{if(S.playing&&Y.state!==1&&Y.state!==3){Y.hint=true;tvNote(BLOCKED)}},3500);
+}
+function stop(){
+ const wasPending=S.pending;disarm();
+ if(Y.ready){try{Y.p.pauseVideo()}catch(e){}}
+ else if(wasPending&&!Y.failed)tvNote('Loading the clip…');
+}
+function play(){
+ unlock();store({names:$('names').value});syncUrl();
+ if(!Y.ready){ // start by itself as soon as the clip is ready
+  S.pending=true;$('play').textContent='STOP';$('play').classList.add('on');
+  if(!Y.failed)tvNote('The clip is still loading. It starts by itself in a moment.');
+  return;
+ }
+ start(0);prerender();
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();if(S.playing||S.pending)stop();else play()});
+// Enter in the names field always (re)starts the song with the names as typed.
+$('names').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(coarse)$('names').blur();play()}});
 
-$('form').addEventListener('submit',e=>{
- e.preventDefault();store();audio().resume();prerender();
- if(S.playing)return stop();
- syncUrl();
- if(!Y.ready){$('tvNote').textContent=Y.failed?'YouTube didn’t load. Reload the page.':'The clip is still loading, hang on.';return}
- start();
-});
-// Change the video: link + first shout, kept in this browser and in the address
-function readFirst(){const v=parseFloat(String($('first').value).replace(',','.'));return isFinite(v)&&v>=0?v:null}
+/* ---------- change the video ---------- */
 function applyVideo(){
- const id=ytId($('yt').value),first=readFirst();
+ const id=ytId($('yt').value),f=firstNum($('first').value);
  if(!id){msg('That doesn’t look like a YouTube link.');return false}
- if(first===null){msg('Set the first shout in seconds, for example 15.75.');return false}
- S.first=first;store();
- const q=id===DEFAULT.id&&first===DEFAULT.first?'':'?v='+id+'&first='+first;
- history.replaceState(null,'',location.pathname+q+location.hash);
- if(id!==Y.id)ytLoad();
+ if(f===null){msg('Set the first shout in seconds, from 0 to 600, for example 15.75.');return false}
+ S.first=f;$('yt').value=link(id);$('first').value=f;
+ store({vid:id,first:f,yt:undefined});
+ const q=id===DEFAULT.id&&f===DEFAULT.first?'':'?v='+id+'&first='+f;
+ replaceUrl(location.pathname+q+location.hash);
+ Y.want=id;ytLoad();showCustom();
  msg(q?'Saved. Share this page’s address to give friends the same video.':'Back to the original video.');
  return true;
 }
 $('ytLoad').addEventListener('click',()=>{stop();applyVideo()});
 $('share').addEventListener('click',async()=>{
- const url=shareUrl(),n=$('names').value.trim();syncUrl();
- if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'RunBarbra',text:n?n+' × Barbra Streisand':'RunBarbra',url});return}catch(e){if(e.name==='AbortError')return}}
- try{await navigator.clipboard.writeText(url);$('vnote').textContent='Link copied: '+url}
- catch(e){$('vnote').textContent='Copy this link: '+url}
+ const url=shareUrl(),n=parse($('names').value).join(', ');syncUrl();
+ if(navigator.share&&coarse){try{await navigator.share({title:'RunBarbra',text:n?n+' × Barbra Streisand':'RunBarbra',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);note('Link copied: '+url)}
+ catch(e){note('Copy this link: '+url)}
 });
-$('yt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ytLoad').click()}});
-$('first').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ytLoad').click()}});
+$('yt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('ytLoad').click()}});
+$('first').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('ytLoad').click()}});
 $('tryFirst').addEventListener('click',()=>{
- audio().resume();prerender();
+ unlock();
  if(!applyVideo())return;
- if(!Y.ready||ytId($('yt').value)!==Y.id){msg('The clip is still loading, try again in a moment.');return}
- start(Math.max(0,S.first-3));
+ if(!Y.ready||Y.want!==Y.id){msg('The clip is still loading, try again in a moment.');return}
+ start(Math.max(0,S.first-3));prerender();
 });
 $('reset').addEventListener('click',()=>{
- stop();$('yt').value='https://www.youtube.com/watch?v='+DEFAULT.id;$('first').value=DEFAULT.first;applyVideo();
+ stop();$('yt').value=link(DEFAULT.id);$('first').value=DEFAULT.first;applyVideo();
 });
-{const f=readFirst();if(f!==null)S.first=f}
+$('orig').addEventListener('click',()=>$('reset').click());
 
 /* ---------- pixel scene ---------- */
 const cv=$('cv'),g=cv.getContext('2d');
 const H=96;let W=160;
 let duckY=.48;
-const layout=()=>{const c=cv.getBoundingClientRect(),tv=document.querySelector('.tv').getBoundingClientRect(),say=$('say').getBoundingClientRect();
- duckY=tv.left<c.left+c.width*.3?(say.bottom+18-c.top)/c.height:.48};
-const ro=new ResizeObserver(()=>{W=Math.max(80,Math.round(H*cv.clientWidth/Math.max(1,cv.clientHeight)));cv.width=W;cv.height=H;layout()});
-ro.observe(cv);
-document.fonts?.ready.then(layout);addEventListener('load',layout);
+function layout(){
+ const c=cv.getBoundingClientRect(),tv=document.querySelector('.tv').getBoundingClientRect(),sy=$('say').getBoundingClientRect();
+ // Stacked (phone) layout: the duck flies in the middle of the gap between the name and the TV.
+ duckY=c.height&&tv.left<c.left+c.width*.3?Math.min(.8,Math.max(.05,((sy.bottom+tv.top)/2-c.top)/c.height-7.5/H)):.48;
+ if(reduce)draw(performance.now());
+}
+function fit(){W=Math.max(80,Math.round(H*cv.clientWidth/Math.max(1,cv.clientHeight)));cv.width=W;cv.height=H;layout()}
+if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);else{addEventListener('resize',fit);fit()}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
+addEventListener('load',layout);
 const DUCK=[
 "......YYYYY.....",
 ".....YYYYYYY....",
@@ -378,12 +542,14 @@ const SKY=['#140d45','#1b1257','#24196b','#2e2180','#3a2a93'];
 const stars=Array.from({length:70},()=>({x:Math.random()*400,y:Math.random()*60,p:Math.random()*6,b:Math.random()<.25}));
 const hsh=i=>{let x=Math.sin(i*127.1)*43758.5;return x-Math.floor(x)};
 let last=performance.now(),scroll=0;
-function beat(){return S.playing?(ytTime()-S.anchor)/(60/S.bpm):performance.now()/1000*1.2}
+function beat(){return S.playing?(ytTime()-S.anchor)/(60/BPM):performance.now()/1000*1.2}
 function px(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+// With reduced motion the scene is drawn once, standing still.
 function draw(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
- const b=beat(),bi=Math.floor(b),ph=b-bi;
- const speed=reduce?0:(S.playing?S.bpm/2:12);
+ if(!g)return;
+ const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+ const b=reduce?0:beat(),bi=Math.floor(b),ph=b-bi;
+ const speed=reduce?0:(S.playing?BPM/2:12);
  scroll+=speed*dt;
  for(let i=0;i<SKY.length;i++)px(0,i*H/SKY.length,W,Math.ceil(H/SKY.length),SKY[i]);
  for(const s of stars){
@@ -406,8 +572,8 @@ function draw(now){
  for(let x=dx+2,k=0;x>-8;x-=8,k++){const o=((k+bi)%2)?1:0;for(let c=0;c<6;c++)px(x-8,dy+3+c*2+o,8,2,RB[c])}
  const spr=(Math.floor(b*2)%2)?DUCK2:DUCK;
  spr.forEach((r,y)=>{for(let x=0;x<r.length;x++){const c=PAL[r[x]];if(c)px(dx+x,dy+y,1,1,c)}});
- if(S.playing&&ph<.25){px(dx+17,dy-2,1,3,'#fff');px(dx+19,dy-1,2,1,'#fff')}
- requestAnimationFrame(draw);
+ if(S.playing&&!reduce&&ph<.25){px(dx+17,dy-2,1,3,'#fff');px(dx+19,dy-1,2,1,'#fff')}
+ if(!reduce)requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
 

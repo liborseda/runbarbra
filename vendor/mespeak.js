@@ -94180,7 +94180,18 @@
           argv = allocate(argv, "i32", ALLOC_STATIC);
           return _main(argc, argv, 0);
         };
+        var rbBase;
         function run(args) {
+          // RunBarbra patch, 2026-12-18: _malloc below never frees, so every run took about 650 KB more
+          // of the 50 MB heap and the 78th speak() call crashed. Every run now starts from the same
+          // clean memory as the first one.
+          if (rbBase === void 0) rbBase = STATICTOP;
+          else {
+            HEAPU8.fill(0, rbBase, Math.min(STATICTOP, TOTAL_MEMORY));
+            HEAPU8.fill(0, STACK_ROOT, STACK_MAX);
+            STATICTOP = rbBase;
+          }
+          STACKTOP = STACK_ROOT;
           args = args || Module.arguments;
           _path_home = allocate(150, "i8", ALLOC_STATIC);
           _filetype = allocate(5, "i8", ALLOC_STATIC);
@@ -96486,7 +96497,8 @@
         audioPool = {};
         webSoundPool = {};
       }
-      if (typeof window !== "undefined") window.addEventListener("unload", unloadHandler, false);
+      // RunBarbra patch, 2026-12-18: no "unload" listener. Chrome refuses it with a console error, and it only
+      // stopped sounds that meSpeak plays itself, which RunBarbra never asks it to do.
       module.exports = {
         speak,
         speakMultipart,
