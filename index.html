@@ -101,9 +101,9 @@ const $=i=>document.getElementById(i);
 const RB=['#ff3b3b','#ff9a1f','#ffe11f','#4fdc3a','#2fa7ff','#8a4dff'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const msg=t=>{$('msg').textContent=t};
-const SHIFT=-0.16,DUCK_LEN=1,BPM=128,LEAD=0.1;
+const SHIFT=-0.16,DUCK_LEN=1.5,DUCK_VOL=5,BPM=128,LEAD=0.1;
 // Where "Barbra Streisand" is sung, in seconds, per YouTube clip
-const BAKED={'9VQdVA2hjsA':[16,31,53,113,128,143,158]};
+const BAKED={'9VQdVA2hjsA':[15.5,30.5,52.5,112.5,127.5,142.5,157.5]};
 // Add #edit to the address to show the marking tools
 const EDIT=location.hash==='#edit';
 if(EDIT)$('admin').hidden=false;
@@ -232,7 +232,7 @@ function tick(){
  Y.prev=t;
  while(Y.i<Y.times.length&&t>=Y.times[Y.i]-LEAD){
   const T=Y.times[Y.i++],d=Math.max(0,(T-t)*1000);
-  fire(d);setTimeout(()=>{if(S.playing)Y.p.setVolume(12)},Math.max(0,d-50));Y.undo=Math.max(Y.undo,T+DUCK_LEN);
+  fire(d);setTimeout(()=>{if(S.playing)Y.p.setVolume(DUCK_VOL)},Math.max(0,d-50));Y.undo=Math.max(Y.undo,T+DUCK_LEN);
  }
  if(Y.undo&&t>=Y.undo){Y.p.setVolume(100);Y.undo=0}
 }
