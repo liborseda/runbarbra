@@ -85,7 +85,7 @@ button:disabled{opacity:.5;cursor:default}
  <p id="markInfo" style="margin-top:12px"></p>
  <div class="row chips" id="chips"></div>
  <div class="row"><label for="yt" style="flex:1 1 320px">Clip link
-  <input type="text" id="yt" autocomplete="off" value="https://www.youtube.com/watch?v=uu_zwdmz0hE"></label>
+  <input type="text" id="yt" autocomplete="off" value="https://www.youtube.com/watch?v=9VQdVA2hjsA"></label>
   <button type="button" id="ytLoad" style="align-self:end">LOAD</button></div>
  <p id="msg"></p>
 </details>
@@ -104,7 +104,7 @@ const KEY='jmeno-na-beat';
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 if(saved.names)$('names').value=saved.names;
-if(saved.yt)$('yt').value=saved.yt;
+if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
 const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,voice:voiceNow()||saved.voice}))}catch(e){}};
 if(/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
