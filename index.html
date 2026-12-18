@@ -78,7 +78,7 @@ button:disabled{opacity:.5;cursor:default}
   <p id="vnote"></p>
  </form>
 </section>
-<details class="admin" id="admin">
+<details class="admin" id="admin" hidden>
  <summary>Shout times</summary>
  <p>Play the clip and hit NOW (or the space bar) every time you hear “Barbra Streisand”. Saved in this browser.</p>
  <div class="row">
@@ -102,6 +102,11 @@ const RB=['#ff3b3b','#ff9a1f','#ffe11f','#4fdc3a','#2fa7ff','#8a4dff'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const msg=t=>{$('msg').textContent=t};
 const SHIFT=-0.16,DUCK_LEN=1,BPM=128,LEAD=0.1;
+// Where "Barbra Streisand" is sung, in seconds, per YouTube clip
+const BAKED={'9VQdVA2hjsA':[16,31,53,113,128,143,158]};
+// Add #edit to the address to show the marking tools
+const EDIT=location.hash==='#edit';
+if(EDIT)$('admin').hidden=false;
 const S={playing:false,mode:'',ni:0,marks:[],key:'',newMarks:[],timer:0,anchor:0,bpm:BPM};
 
 /* ---------- prefs ---------- */
@@ -113,7 +118,7 @@ if(saved.rate)$('rate').value=saved.rate;
 if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
 const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,rate:$('rate').value,voice:voiceNow()||saved.voice}))}catch(e){}};
-if(/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
+if(!EDIT&&/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
 
 /* ---------- names ---------- */
 const names=()=>{const l=$('names').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);return l.length?l:['Mike','Anna','Tom']};
@@ -156,16 +161,22 @@ function speak(text){
 /* ---------- marks ---------- */
 const vk=n=>n+(n===1?' shout':' shouts');
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-function loadMarks(){try{S.marks=S.key?JSON.parse(localStorage.getItem(S.key)||'[]'):[]}catch(e){S.marks=[]}renderMarks()}
-function saveMarks(){if(S.key)try{localStorage.setItem(S.key,JSON.stringify(S.marks))}catch(e){}renderMarks()}
+function loadMarks(){
+ let own=[];try{own=S.key?JSON.parse(localStorage.getItem(S.key)||'[]'):[]}catch(e){}
+ const baked=BAKED[Y.id];
+ S.baked=!!baked&&!(EDIT&&own.length);
+ S.marks=S.baked?baked.slice():own;
+ renderMarks();
+}
+function saveMarks(){S.baked=false;if(S.key)try{localStorage.setItem(S.key,JSON.stringify(S.marks))}catch(e){}renderMarks()}
 function renderMarks(){
  const n=S.marks.length,box=$('chips');
- $('markInfo').textContent=!S.key?'Waiting for the clip to load.':n?'Marked: '+vk(n)+'. Click a mark to delete it.':'Nothing marked yet.';
+ $('markInfo').textContent=S.baked?'Built-in shout times ('+n+'). Marking new ones here overrides them in this browser.':!S.key?'Waiting for the clip to load.':n?'Marked: '+vk(n)+'. Click a mark to delete it.':'Nothing marked yet.';
  box.innerHTML='';
  S.marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=fmt(m)+' ×';b.setAttribute('aria-label','Delete mark '+fmt(m));b.addEventListener('click',()=>{S.marks.splice(i,1);saveMarks()});box.append(b)});
 }
 function shoutTimes(dur){
- let ts=S.marks.map(m=>m+SHIFT);
+ let ts=S.marks.map(m=>m+(S.baked?0:SHIFT));
  if(!ts.length)for(let t=0;t<dur;t+=8*60/BPM)ts.push(t);
  return ts.filter(m=>m>=0).sort((a,b)=>a-b);
 }
