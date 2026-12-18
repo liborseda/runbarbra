@@ -44,6 +44,8 @@ button:disabled{opacity:.5;cursor:default}
 .seg span{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;font-weight:700;font-size:18px;cursor:pointer;background:var(--deep);color:var(--ink);box-shadow:var(--px)}
 .seg input:checked+span{background:var(--gold);color:var(--black)}
 .seg input:focus-visible+span{outline:4px solid var(--gold);outline-offset:6px}
+.spd{flex:0 1 220px;display:grid;gap:2px;font-weight:600;text-shadow:2px 2px 0 var(--black)}
+.spd input{width:100%;height:44px;accent-color:var(--pink)}
 #vnote{flex-basis:100%;color:var(--ink);text-shadow:2px 2px 0 var(--black);font-size:15px}
 #vnote:empty{display:none}
 .admin{max-width:1240px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 28px;color:var(--dim);font-size:15px}
@@ -69,6 +71,9 @@ button:disabled{opacity:.5;cursor:default}
    <input type="text" id="names" maxlength="200" autocomplete="off" placeholder="Mike, Anna, Tom">
   </label>
   <div class="seg" id="voices" role="radiogroup" aria-label="Voice"></div>
+  <label class="spd" for="rate"><span>Speed <b id="rateV">1.00×</b></span>
+   <input type="range" id="rate" min="0.5" max="2" step="0.05" value="1">
+  </label>
   <button type="submit" class="go" id="play">PLAY</button>
   <p id="vnote"></p>
  </form>
@@ -104,9 +109,10 @@ const KEY='jmeno-na-beat';
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 if(saved.names)$('names').value=saved.names;
+if(saved.rate)$('rate').value=saved.rate;
 if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignore the old, broken default
 const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,voice:voiceNow()||saved.voice}))}catch(e){}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,rate:$('rate').value,voice:voiceNow()||saved.voice}))}catch(e){}};
 if(/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
 
 /* ---------- names ---------- */
@@ -165,13 +171,13 @@ function shoutTimes(dur){
 }
 
 /* ---------- YouTube ---------- */
-const Y={p:null,ready:false,failed:false,id:'',state:-1,last:0,at:0,times:[],i:0,undo:0,prev:0};
+const Y={rate:1,p:null,ready:false,failed:false,id:'',state:-1,last:0,at:0,times:[],i:0,undo:0,prev:0};
 const ytId=u=>{u=String(u).trim();const m=u.match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/);return m?m[1]:''};
 function ytTime(){
  const p=Y.p;if(!p||!Y.ready)return 0;
  const t=p.getCurrentTime()||0,now=performance.now();
  if(t!==Y.last){Y.last=t;Y.at=now}
- return Y.state===1?Y.last+(now-Y.at)/1000:Y.last;
+ return Y.state===1?Y.last+(now-Y.at)/1000*Y.rate:Y.last;
 }
 function ready(){S.key=Y.id?KEY+':marks:yt:'+Y.id:'';$('cal').disabled=!S.key;$('tvNote').textContent='';loadMarks()}
 function ytLoad(){
@@ -184,6 +190,7 @@ function ytLoad(){
  Y.p=new YT.Player('ytp',{videoId:id,playerVars:{playsinline:1,rel:0},events:{
   onReady:()=>{Y.ready=true;ready()},
   onStateChange:e=>{Y.state=e.data;if(e.data===0&&S.playing)stop()},
+  onPlaybackRateChange:e=>{Y.rate=e.data;showRate()},
   onError:e=>{stop();$('tvNote').textContent=e.data===101||e.data===150?'This clip can’t be embedded. Paste another link under Shout times below.':'The clip didn’t load. Check the link under Shout times below.'}
  }});
 }
@@ -193,6 +200,17 @@ window.onYouTubeIframeAPIReady=ytLoad;
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.head.append(s);
  setTimeout(()=>{if(!window.YT||!YT.Player)fail()},8000);
 }
+
+/* ---------- playback speed ---------- */
+function showRate(){
+ const want=+$('rate').value;
+ $('rateV').textContent=want.toFixed(2)+'×';
+ if(Y.ready&&Math.abs(Y.rate-want)>.001)$('rateV').textContent+=' (YouTube: '+Y.rate.toFixed(2)+'×)';
+}
+function applyRate(){if(Y.ready){Y.p.setPlaybackRate(+$('rate').value);setTimeout(()=>{Y.rate=Y.p.getPlaybackRate()||1;showRate()},300)}}
+$('rate').addEventListener('input',()=>{showRate();applyRate()});
+$('rate').addEventListener('change',store);
+showRate();
 
 /* ---------- transport ---------- */
 function fire(d){const l=names(),n=l[S.ni++%l.length];speak(n);setTimeout(()=>show(n,true),d)}
@@ -212,7 +230,7 @@ function start(mode){
  S.mode=mode;S.ni=0;
  Y.times=mode==='play'?shoutTimes(Y.p.getDuration()||240):[];Y.i=0;Y.undo=0;Y.prev=0;Y.last=0;Y.at=performance.now();
  S.anchor=Y.times[0]||0;
- Y.p.unMute();Y.p.setVolume(100);Y.p.seekTo(0,true);Y.p.playVideo();
+ Y.p.unMute();Y.p.setVolume(100);applyRate();Y.p.seekTo(0,true);Y.p.playVideo();
  S.playing=true;S.timer=setInterval(tick,25);
  $('play').textContent='STOP';$('play').classList.add('on');
  if(mode==='cal'){S.newMarks=[];$('mark').textContent='NOW!';$('mark').hidden=false;$('mark').focus();$('cal').textContent='DONE';msg('Hit NOW or the space bar. Press DONE at the end.')}
