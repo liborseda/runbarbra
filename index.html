@@ -16,6 +16,7 @@
 <meta property="og:image:alt" content="RunBarbra: a pixel duck in sunglasses flying on a rainbow, with a name in rainbow letters.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#24196b">
+<base href="/runbarbra/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,14 +43,22 @@ p{margin:0}
 #ytp,.tv iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;min-width:300px;border:0}
 #tvNote{color:var(--dim);font-size:15px;padding-top:6px}
 #tvNote:empty{display:none}
-.bar{padding:16px clamp(16px,4vw,40px) 24px;display:flex;gap:16px 20px;flex-wrap:wrap;align-items:end}
-.bar>label{flex:1 1 260px;display:grid;gap:6px;font-weight:600;text-shadow:2px 2px 0 var(--black)}
+.bar{width:min(100%,1000px);margin:0 auto;padding:16px clamp(16px,4vw,40px) 28px;display:grid;gap:16px}
+.deck{display:flex;gap:16px 20px;flex-wrap:wrap;align-items:end}
+.deck>label{flex:1 1 300px;display:grid;gap:6px;font-weight:600;text-shadow:2px 2px 0 var(--black)}
+.deck input[type=text]{min-height:64px;font-size:22px;padding:12px 16px}
+.opts{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center}
 input[type=text]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);background:var(--ink);border:0;padding:10px 12px;min-height:48px;width:100%;box-shadow:var(--px)}
 button{font-size:19px;cursor:pointer;border:0;min-height:48px;padding:12px 18px;color:var(--black);background:var(--gold);box-shadow:var(--px),inset -4px -4px 0 #d69a00}
 button:active{transform:translate(2px,2px)}
 button:disabled{opacity:.5;cursor:default}
-.go{font-size:clamp(19px,2.6vw,24px);padding:14px 26px;background:var(--pink);color:#fff;box-shadow:var(--px),inset -4px -4px 0 #c01c6f}
-.go.on{background:#3ee0ff;color:var(--black);box-shadow:var(--px),inset -4px -4px 0 #1499b5}
+.go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:64px;padding:12px 40px;font:400 clamp(22px,3vw,30px)/1 "Press Start 2P",monospace;background:var(--pink);color:#fff;text-shadow:3px 3px 0 #8a0f4d;box-shadow:var(--px),inset -6px -6px 0 #c01c6f}
+.go::before{content:"";width:0;height:0;border-style:solid;border-width:.5em 0 .5em .8em;border-color:transparent transparent transparent currentColor;filter:drop-shadow(3px 3px 0 #8a0f4d)}
+.go:not(.on){animation:glow 1.1s steps(2) infinite}
+@keyframes glow{50%{box-shadow:var(--px),inset -6px -6px 0 #c01c6f,0 0 0 6px var(--gold),0 0 0 10px var(--black)}}
+.go.on{background:#3ee0ff;color:var(--black);text-shadow:none;box-shadow:var(--px),inset -6px -6px 0 #1499b5}
+.go.on::before{border-width:0;width:.8em;height:.8em;background:currentColor;filter:none}
+.ghost{background:var(--deep);color:var(--ink);font-size:17px;box-shadow:var(--px)}
 :focus-visible{outline:4px solid var(--gold);outline-offset:6px}
 .seg{display:flex;flex-wrap:wrap;gap:12px}
 .seg label{position:relative}
@@ -68,8 +77,8 @@ input[type=number]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);b
 .foot .admin{padding:0}
 .tribute{color:var(--dim);font-size:15px;margin-top:10px}
 #msg{min-height:1.5em;color:var(--gold);margin-top:12px}
-@media (max-width:700px){.stage{row-gap:170px}.say{margin-top:0}}
-@media (prefers-reduced-motion:reduce){.say span,.say.pop{animation:none}}
+@media (max-width:700px){.stage{row-gap:170px}.say{margin-top:0}.go{flex:1 1 100%;min-height:76px}}
+@media (prefers-reduced-motion:reduce){.say span,.say.pop,.go{animation:none!important}}
 </style>
 </head>
 <body>
@@ -81,11 +90,16 @@ input[type=number]{font:600 18px "Pixelify Sans",sans-serif;color:var(--black);b
   <div class="tv"><div id="ytp"></div><p id="tvNote">Loading the clip…</p></div>
  </div>
  <form class="bar" id="form">
-  <label for="names">Names
-   <input type="text" id="names" maxlength="200" autocomplete="off" placeholder="Mike, Anna, Tom">
-  </label>
-  <div class="seg" id="voices" role="radiogroup" aria-label="Voice"></div>
-  <button type="submit" class="go" id="play">PLAY</button>
+  <div class="deck">
+   <label for="names">Names
+    <input type="text" id="names" maxlength="200" autocomplete="off" placeholder="Mike, Anna, Tom">
+   </label>
+   <button type="submit" class="go" id="play">PLAY</button>
+  </div>
+  <div class="opts">
+   <div class="seg" id="voices" role="radiogroup" aria-label="Voice"></div>
+   <button type="button" class="ghost" id="share">SHARE LINK</button>
+  </div>
   <p id="vnote"></p>
  </form>
 </section>
@@ -133,7 +147,17 @@ else if(saved.yt&&!/uu_zwdmz0hE/.test(saved.yt))$('yt').value=saved.yt; // ignor
 if(Q.get('first'))$('first').value=Q.get('first');else if(saved.first)$('first').value=saved.first;
 const voiceNow=()=>document.querySelector('input[name=voice]:checked')?.value||'';
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({...saved,names:$('names').value,yt:$('yt').value,first:$('first').value,voice:voiceNow()||saved.voice}))}catch(e){}};
-if(/^#[A-Za-z0-9-]+$/.test(location.hash))$('names').value=location.hash.slice(1).replace(/-/g,' ');
+// Names in the address: /runbarbra/matej-kourilek or /runbarbra/anna,tom (404.html is a copy of this page)
+const BASE=new URL(document.baseURI).pathname;
+const slugOf=v=>v.split(/[,;\n]/).map(n=>n.trim().toLowerCase().replace(/[\/?#%\\]+/g,'').replace(/\s+/g,'-')).filter(Boolean).join(',');
+const fromSlug=v=>v.split(/[,+]/).map(n=>n.replace(/[-_]+/g,' ').trim().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase())).filter(Boolean).join(', ');
+{let rest=location.pathname.startsWith(BASE)?location.pathname.slice(BASE.length):'';
+ try{rest=decodeURIComponent(rest)}catch(e){}
+ rest=rest.replace(/\/+$/,'');
+ if(rest&&!/^index\.html$/.test(rest))$('names').value=fromSlug(rest);
+ else if(location.hash.length>1){try{$('names').value=fromSlug(decodeURIComponent(location.hash.slice(1)))}catch(e){}}}
+const shareUrl=()=>location.origin+BASE+encodeURI(slugOf($('names').value))+location.search;
+const syncUrl=()=>history.replaceState(null,'',BASE+encodeURI(slugOf($('names').value))+location.search);
 
 /* ---------- names ---------- */
 const names=()=>{const l=$('names').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);return l.length?l:['Mike','Anna','Tom']};
@@ -286,6 +310,7 @@ function stop(){
 $('form').addEventListener('submit',e=>{
  e.preventDefault();store();audio().resume();prerender();
  if(S.playing)return stop();
+ syncUrl();
  if(!Y.ready){$('tvNote').textContent=Y.failed?'YouTube didn’t load. Reload the page.':'The clip is still loading, hang on.';return}
  start();
 });
@@ -303,6 +328,12 @@ function applyVideo(){
  return true;
 }
 $('ytLoad').addEventListener('click',()=>{stop();applyVideo()});
+$('share').addEventListener('click',async()=>{
+ const url=shareUrl(),n=$('names').value.trim();syncUrl();
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'RunBarbra',text:n?n+' × Barbra Streisand':'RunBarbra',url});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);$('vnote').textContent='Link copied: '+url}
+ catch(e){$('vnote').textContent='Copy this link: '+url}
+});
 $('yt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ytLoad').click()}});
 $('first').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ytLoad').click()}});
 $('tryFirst').addEventListener('click',()=>{
