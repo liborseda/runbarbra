@@ -38,8 +38,20 @@ Open "Change the video" at the bottom of the page. Paste another YouTube link of
 - The script is inline, and the Content Security Policy allows that. If you add something from another site, add its address to the policy, or the browser will block it.
 - `vendor/mespeak.js` carries two small fixes (see `vendor/README.md`). The most important: without it, the voice stops working after 77 names in one visit.
 
+## Licence
+
+Free to share, fork and remix.
+
+- **RunBarbra's own code and artwork** (`index.html`, `404.html`, the duck, `og.png`, `favicon.svg`, `apple-touch-icon.png`, this README): MIT licence, see `LICENSE`. Reuse them anywhere, also in closed projects; keep the copyright notice.
+- **The speech engine** (`vendor/`): GNU General Public License, version 3 (GPL-3.0), see `vendor/COPYING`. Where its source code is, and what was changed, is in `vendor/README.md`. The MIT licence doesn't cover it.
+- **The fonts** (`fonts/`): SIL Open Font License 1.1, see `fonts/OFL-*.txt`.
+- **The song and the video are not part of RunBarbra.** The page only plays a clip in YouTube's own player, under YouTube's terms. The song belongs to its rights holders. RunBarbra isn't affiliated with or endorsed by Duck Sauce, Barbra Streisand, the original GoBarbra or YouTube.
+
+If you host or share the whole site, the engine's GPL-3.0 terms apply to that copy as a whole: keep `vendor/COPYING` and `vendor/README.md` with it and the source easy to find. The MIT licence allows that combination. The MIT files on their own carry no such condition.
+
 ## Files
 
+- `LICENSE`: MIT licence for RunBarbra's own files
 - `index.html`: the page
 - `404.html`: forwards name links to the page
 - `vendor/mespeak.js`: the speech engine (GPL-3.0, see `vendor/README.md` and `vendor/COPYING`)

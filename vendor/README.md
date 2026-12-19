@@ -2,8 +2,19 @@
 
 The built-in robot voices. This is meSpeak 1.9.6 by Norbert Landsteiner (npm package `mespeak` 2.0.2), which is eSpeak compiled to JavaScript, bundled with its British English voice (`en-rp`) into one file for the browser.
 
-- eSpeak and meSpeak are licensed under the GNU General Public License, version 3 (GPL-3.0). The full text is in `COPYING`.
-- Source code: https://www.npmjs.com/package/mespeak and http://www.masswerk.at/mespeak/
+## Licence
+
+- This folder is licensed under the GNU General Public License, version 3 (GPL-3.0). The full text is in `COPYING`. RunBarbra's MIT licence (`../LICENSE`) does not cover it.
+- meSpeak states "eSpeak and other code here are under the GNU GPL" without naming a version; eSpeak itself is GPL version 3 or later. RunBarbra distributes the engine under version 3.
+- Authors: meSpeak (c) 2011-2014 Norbert Landsteiner; speak.js by Alon Zakai; eSpeak by Jonathan Duddington. Their notice is repeated at the top of `mespeak.js`, because bundling removed it.
+- No warranty: see sections 15 and 16 of `COPYING`.
+
+## Source code
+
+`mespeak.js` is the source of this file as published, readable and editable JavaScript; the build below shows how it was made. The upstream sources it was made from:
+
+- meSpeak, the exact package used: https://www.npmjs.com/package/mespeak/v/2.0.2 (repository `github.com/mikolalysenko/mespeak`), original project page http://www.masswerk.at/mespeak/
+- speak.js, the C++ eSpeak sources and the Emscripten build that turned them into JavaScript: https://github.com/kripken/speak.js
 - eSpeak: http://espeak.sourceforge.net/
 
 How it was built, with esbuild 0.24.0:

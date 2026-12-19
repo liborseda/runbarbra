@@ -1,3 +1,20 @@
+/*
+ * meSpeak 1.9.6 (npm package mespeak 2.0.2), bundled into one file for RunBarbra.
+ *
+ * meSpeak (Modular eSpeak) (c) 2011-2014 Norbert Landsteiner, www.masswerk.at/mespeak
+ * based on speak.js by Alon Zakai, https://github.com/kripken/speak.js
+ * a port of the eSpeak speech synthesizer by Jonathan Duddington, http://espeak.sourceforge.net
+ * Upstream notice: "eSpeak and other code here are under the GNU GPL."
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms
+ * of the GNU General Public License, version 3, as published by the Free Software
+ * Foundation. It is distributed WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See COPYING in this folder.
+ * Where to get the source code: README.md in this folder.
+ *
+ * Modified for RunBarbra on 2026-12-18: two changes, each marked "RunBarbra patch" below
+ * and described in README.md. RunBarbra's MIT licence does not cover this file.
+ */
 (() => {
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
