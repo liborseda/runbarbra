@@ -11,6 +11,7 @@ A tribute to GoBarbra (2010).
 - One static page, `index.html`, with no build step.
 - The music is a YouTube clip of the song, played in YouTube's own player. When a name is shouted, the clip's volume dips to 5% of the listener's own volume for 0.9 s.
 - The voices (Bot, Gramps, Tin) are generated in the browser by eSpeak (`vendor/mespeak.js`), so they sound the same on every device. Apple devices also offer their Reed, Grandpa and Eddy voices.
+- Names are spoken in lower case, so "Tom", "TOM" and "tom" sound the same. The screen shows them as typed.
 - The song is 128 BPM. The shouts sit on bars 0, 8, 20, 52, 60, 68 and 76, counted from the first shout (15.75 s in the default clip). That makes 7 shouts, so only the first 7 names are used.
 - The shouts follow the player: pausing, seeking or starting the clip with YouTube's own buttons works too.
 

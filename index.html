@@ -282,9 +282,12 @@ function engineFail(){note('The robot voices didn’t load. Reload the page to t
  s.onerror=engineFail;document.head.append(s)}
 const decode=ab=>new Promise(res=>{const c=audio();if(!c)return res(null);
  try{const r=c.decodeAudioData(ab,res,()=>res(null));if(r&&r.then)r.then(res,()=>res(null))}catch(e){res(null)}});
+// Names are spoken in lower case, so capitals never change how a name sounds.
+function spoken(name){return String(name).toLowerCase()}
 // Render a name once per voice and reuse the audio; the 60 most recent are kept.
 function esBuffer(name,id){
  const p=PRESETS.find(x=>x.id===id);if(!p||!ES.ready||!audio())return null;
+ name=spoken(name);
  const k=id+'|'+name;let b=ES.cache.get(k);
  if(b)ES.cache.delete(k);
  else{let raw=null;try{raw=meSpeak.speak(name,{rawdata:'array',variant:p.variant,pitch:p.pitch,speed:p.speed})}catch(e){}
@@ -298,7 +301,7 @@ let preT=0,typeT=0;
 function prerender(){
  clearTimeout(preT);const id=voiceNow();
  if(!ES.ready||!id.startsWith('es:'))return;
- const todo=names().filter(n=>!ES.cache.has(id+'|'+n));
+ const todo=names().filter(n=>!ES.cache.has(id+'|'+spoken(n)));
  const step=()=>{const n=todo.shift();if(n===undefined)return;esBuffer(n,id);preT=setTimeout(step,0)};
  preT=setTimeout(step,0);
 }
@@ -321,7 +324,7 @@ function say(name,inSec,run){
 }
 function speakSS(name,uri){
  if(!hasTTS)return;
- try{const u=new SpeechSynthesisUtterance(name),v=apple.find(x=>x.voiceURI===uri);
+ try{const u=new SpeechSynthesisUtterance(spoken(name)),v=apple.find(x=>x.voiceURI===uri);
   u.lang=v&&v.lang||'en-GB';if(v)try{u.voice=v}catch(e){}
   speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
