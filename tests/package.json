@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "RunBarbra tests: run ./run.sh from this folder",
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "playwright": "1.63.0"
+  }
+}

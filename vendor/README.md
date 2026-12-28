@@ -17,6 +17,8 @@ The built-in robot voices. This is meSpeak 1.9.6 by Norbert Landsteiner (npm pac
 - speak.js, the C++ eSpeak sources and the Emscripten build that turned them into JavaScript: https://github.com/kripken/speak.js
 - eSpeak: http://espeak.sourceforge.net/
 
+To rebuild it and re-apply the patches: `tools/engine/build.sh` (tested 2026-12-28: the result is byte-identical to this file).
+
 How it was built, with esbuild 0.24.0:
 
 ```js

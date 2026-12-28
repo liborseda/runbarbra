@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>control</title></head><body>
+<div id="p"></div>
+<script>
+var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+function onYouTubeIframeAPIReady(){new YT.Player('p',{width:320,height:200,videoId:new URLSearchParams(location.search).get('v'),playerVars:{playsinline:1},
+ events:{onReady:function(e){console.log('CTL ready');e.target.mute();e.target.playVideo()},onError:function(e){console.log('CTL error '+e.data)},onStateChange:function(e){console.log('CTL state '+e.data)}}})}
+</script></body></html>

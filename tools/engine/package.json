@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Builds vendor/mespeak.js: run ./build.sh from this folder",
+  "dependencies": {
+    "esbuild": "0.24.0",
+    "mespeak": "2.0.2"
+  }
+}

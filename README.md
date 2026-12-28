@@ -57,4 +57,7 @@ If you host or share the whole site, the engine's GPL-3.0 terms apply to that co
 - `vendor/mespeak.js`: the speech engine (GPL-3.0, see `vendor/README.md` and `vendor/COPYING`)
 - `fonts/`: Press Start 2P and Pixelify Sans (SIL Open Font License, texts in `fonts/OFL-*.txt`)
 - `og.png`: link preview image
+- `tests/`: browser tests (`tests/run.sh`, see `tests/README.md`)
+- `tools/engine/`: rebuilds `vendor/mespeak.js` from npm and applies the patches
+- `docs/HISTORY.md`: how the project came about, every decision and its numbers, how to carry on
 - `favicon.svg`, `apple-touch-icon.png`: icons
